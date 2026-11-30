@@ -4,7 +4,7 @@ require "test_helper"
 # write-only. Its value is still read by the code that needs it (SMTP, SQL Server, SMB, Web Push),
 # but no serialization returns it, and saving it blank keeps the stored value.
 class SecretSettingsTest < ActiveSupport::TestCase
-  test "keys that name a secret are secret, the others are not" do
+  test "SET-001 keys that name a secret are secret, the others are not" do
     %w[password admin_password private_key client_secret secret access_token api_key passwd].each do |key|
       assert ThecoreSettings::Setting.secret_key?(key), "#{key} should be secret"
     end
@@ -13,7 +13,7 @@ class SecretSettingsTest < ActiveSupport::TestCase
     end
   end
 
-  test "saving a secret blank keeps the stored value; a new value replaces it" do
+  test "SET-002 SET-003 saving a secret blank keeps the stored value; a new value replaces it" do
     setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
 
     setting.update!(raw: "")
@@ -26,14 +26,14 @@ class SecretSettingsTest < ActiveSupport::TestCase
     assert_equal "n3w", setting.reload.raw
   end
 
-  test "saving a non-secret blank still clears it" do
+  test "SET-004 saving a non-secret blank still clears it" do
     setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "user_name", raw: "mailer")
 
     setting.update!(raw: "")
     assert_equal "", setting.reload.raw
   end
 
-  test "the value of a secret is never serialized, the other settings are unchanged" do
+  test "SET-005 the value of a secret is never serialized, the other settings are unchanged" do
     secret = ThecoreSettings::Setting.create!(ns: "vapid", key: "private_key", raw: "PRIVATE-PEM")
     plain = ThecoreSettings::Setting.create!(ns: "vapid", key: "public_key", raw: "PUBLIC-PEM")
 
@@ -44,5 +44,22 @@ class SecretSettingsTest < ActiveSupport::TestCase
     assert_nil secret.as_json["raw"]
     assert_equal "PUBLIC-PEM", plain.as_json["raw"]
     assert_equal "PRIVATE-PEM", ThecoreSettings::Setting.find_by(ns: "vapid", key: "private_key").raw
+  end
+
+  test "SET-006 host code reads the stored secret through the Settings DSL" do
+    ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
+
+    assert_equal "s3cret", Settings.ns(:smtp).get(:password).raw
+    assert_equal "s3cret", Settings.ns(:smtp).get(:password).value
+  end
+
+  test "SET-010 Settings.set with a blank value does not clear a secret; destroying the row does" do
+    ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
+
+    Settings.set(:password, "", ns: :smtp)
+    assert_equal "s3cret", ThecoreSettings::Setting.find_by(ns: "smtp", key: "password").raw
+
+    Settings.ns(:smtp).destroy!(:password)
+    assert_nil ThecoreSettings::Setting.find_by(ns: "smtp", key: "password")
   end
 end
