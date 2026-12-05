@@ -19,6 +19,5 @@ jobs:
     uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3-wip-licences
     with:
       publish-target: rubygems
-      licence-gate: blocking # TRIAL (thecore#47): proves the gate turns red on a real violation
     secrets:
       RUBYGEMS_AUTH_TOKEN: ${{ secrets.RUBYGEMS_AUTH_TOKEN }}
