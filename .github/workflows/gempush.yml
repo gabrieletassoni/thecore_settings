@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   atom-ci:
-    uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3-wip-initial
+    uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3
     with:
       publish-target: rubygems
     secrets:
