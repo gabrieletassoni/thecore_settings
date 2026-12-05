@@ -541,3 +541,5 @@ ASALocalRun/
 
 # End of https://www.gitignore.io/api/osx,ruby,linux,rails,windows,sublimetext,visualstudio,visualstudiocode
 *.lock
+# rubocop: downloaded cache of the ATOM CI line base
+.rubocop-https*
