@@ -1,3 +1,21 @@
+## 3.2.0 (2026-12-05)
+
+On the ATOM CI line `atom-ci/v3` (thecore_settings#25, thecore ADR 0011-0016): lint (rubocop on
+the shared base, offences frozen in `.rubocop_todo.yml` on 2026-12-05), the Dummy app suite on
+PostgreSQL with a SimpleCov floor (`.coverage-floor.yml`), brakeman and bundler-audit, the gem
+SBOM (CycloneDX, attached to this GitHub release with its `.sha256`) and the licence report, at
+every push, at release and nightly. The gemspec now declares `rails >= 8.1, < 8.2`; the Gemfile
+holds only `gemspec` and the test gems.
+
+Removed, as dead branches no release/3 host loads (thecore ADR 0014 kind D): Mongoid
+(`ThecoreSettings.orm`, `.mongoid?`, `.active_record?`, `ThecoreSettings::Mongoid`), Paperclip and
+CarrierWave uploads (`ThecoreSettings::Uploads::CarrierWaveUploader`, `paperclip_options`),
+`ThecoreSettings.track_history!` (PaperTrail, Mongoid::History), the Rich and ckeditor editors and
+the RailsAdminToggleable list field in the RailsAdmin partial and config, and the RSpec `spec/`
+inherited from rails_admin_settings. Shrine uploads, the RailsAdmin config and every setting kind
+behave as before. `docs/BEHAVIOUR_INVENTORY.md` starts empty, with the classification of the
+remaining guards.
+
 ## 3.1.0 (2026-11-25)
 
 Secret settings are write-only (host Odoo #6084, host ADR 0046 point 10). A setting whose key names a
