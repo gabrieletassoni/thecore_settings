@@ -1,6 +1,6 @@
 # Thin caller of the ATOM CI line (thecore ADR 0011): lint + Dummy app tests at every push / PR and
 # nightly, and on release/3 the gem is published only when every job is green.
-# TRIAL (thecore#44): this work branch proves the line; adoption is thecore_settings#25.
+# TRIAL (thecore#44, thecore#45): this work branch proves the line; adoption is thecore_settings#25.
 name: ATOM CI
 
 on:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   atom-ci:
-    uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3
+    uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3-wip-security
     with:
       publish-target: rubygems
     secrets:
