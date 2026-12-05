@@ -1,0 +1,3 @@
+# Coverage floor (percent), raised by hand only; CI fails below it.
+line: 99
+branch: 99
