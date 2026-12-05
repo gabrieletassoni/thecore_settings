@@ -15,8 +15,9 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 | `app/models/thecore_settings/setting.rb` | `ThecoreSettings::Setting`, one row per `(ns, key)` with a typed `raw` value |
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
 | `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, phone, color, file, …), parsing and validation |
-| `lib/thecore_settings/rails_admin_config.rb`, `app/views/rails_admin/main/_setting_value.html.erb` | RailsAdmin list/edit configuration |
-| `lib/thecore_settings/storage/`, `uploads.rb` | File-typed settings (Shrine, CarrierWave) |
+| `lib/thecore_settings/rails_admin_config.rb`, `app/views/rails_admin/main/_setting_value.html.erb` | RailsAdmin list/edit configuration (moves to thecore_ui_rails_admin in its Phase A, thecore ADR 0014 kind A) |
+| `lib/thecore_settings/storage/`, `uploads.rb` | File-typed settings (Shrine only, when the host has required it) |
+| `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
 | `db/migrate/` | Creates the table; migrates data from `rails_admin_settings` |
 
 ## Conventions
@@ -47,41 +48,57 @@ bin/test test/settings_test.rb                         # single file
 JUNIT_REPORT_DIR=tmp/junit bin/test                    # + JUnit XML, as CI does
 ```
 
-`spec/` is the RSpec suite inherited from `rails_admin_settings`: it targets Mongoid and does not
-run (neither `rspec` nor `mongoid` is in the `Gemfile`). New tests go in `test/`.
+The Gemfile holds only `gemspec` and the test gems (`pg`, `minitest`, `minitest-reporters`): every
+runtime dependency, Rails included (`>= 8.1, < 8.2`), is in the gemspec, so a missing one fails the
+suite. `Gemfile.lock` is never committed. Minitest only: the RSpec `spec/` inherited from
+`rails_admin_settings` (Mongoid) was deleted at the ATOM test standard adoption.
 
 Defaults YAML for `Settings.apply_defaults!` uses `kind:` per key; `type:` (the old
 `rails_admin_settings` spelling) is not an Active Record attribute and is refused.
 
-## Release
+New behaviour starts as `confirmed` entries in `docs/BEHAVIOUR_INVENTORY.md` (thecore ADR 0013),
+with tests whose names start with the entry id, in the same commit as the code. No code for a gem
+outside the gemspec's dependency closure (thecore ADR 0014): see the inventory's Optional
+integrations table.
 
-Bump `lib/thecore_settings/version.rb` and push to `release/3`. `.github/workflows/gempush.yml` runs
-the test suite (PostgreSQL 15, Ruby 3.3) on every push and pull request on `release/3`; on a push its
-`publish` job runs only when the tests are green, and only for a version with no tag yet: it publishes
-the gem to RubyGems.org, then tags the version and creates the GitHub release with the JUnit report
-attached.
-If a rerun finds the version already on RubyGems (the tag push failed after the gem push), it
-skips the push and creates the tag and the release. A red test never publishes, a push that doesn't change the version publishes nothing,
-and no other branch ever publishes. Then, in each host app,
-`bundle update thecore_settings --conservative` and commit `Gemfile.lock` together with the moved
-submodule pointer.
+## CI and release
 
-## Security scanning
+`.github/workflows/gempush.yml` is only a thin caller of the ATOM CI line,
+`gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3` (thecore ADR 0011; the line's
+README on that branch is the reference). This repo is the line's **GitHub canary** (thecore#35):
+every change to `atom-ci/v3` is proved green here, on a trial branch whose caller points at the
+`atom-ci/v3-wip-<topic>` work branch, before it is merged.
 
-Configured in the GitHub repository settings, not in files:
+At every push and pull request, nightly (05:00 Europe/Rome, `schedule:`) and at release, the line
+runs:
 
-- **CodeQL** default setup (Ruby, the Actions workflows, and JavaScript/TypeScript where the gem
-  ships any): on every push to `release/3`, on pull requests and weekly. Findings: Security → Code
-  scanning.
-- **Secret scanning with push protection**: a push containing a recognised secret is rejected. It
-  is the only security check that blocks anything (a red test suite blocks the gem publish). If it fires on a real secret, remove it from the commit and
-  rotate the secret; never bypass it.
-- **Dependabot alerts and security updates**, but no `dependabot.yml`, so no routine version-bump
-  pull requests. This gem commits no `Gemfile.lock`, so Dependabot only sees the gemspec and the
-  workflow Actions: CVEs in the resolved Ruby dependencies are caught by `bundler-audit` in the host
-  apps' pipelines, whose `Gemfile.lock` resolves every ATOM.
-- Findings never block a release: GitHub notifies the owner. When one needs work, open a GitHub
-  issue (see Agent skills).
+- **lint**: rubocop and rubocop-rails at the versions pinned in the line's `ci/versions.yml`, on
+  `.rubocop.yml`, which inherits the line's `ci/rubocop.yml`. `.rubocop_todo.yml` freezes the
+  offences of 2026-12-05: new code may not add any, and nobody mass-autocorrects. Run locally with
+  those exact versions (`rubocop --format progress`).
+- **test**: the suite above on PostgreSQL, with SimpleCov line + branch coverage; it fails below
+  `.coverage-floor.yml`, which is raised by hand only (after each Behaviour inventory seam lands).
+- **security**: brakeman (blocking) and bundler-audit (blocking at release and nightly).
+  Accepted findings go in `config/brakeman.ignore` (each with a note) or `.bundler-audit.yml` (each
+  with an expiry and a note); there are none today.
+- **sbom**: the gem SBOM (CycloneDX JSON 1.7) and its `.sha256`.
+- **licences**: the licence report on the SBOM, **report-only** until #23 (declare MIT) and #24
+  (russian_phone) are closed; then set `licence-gate: blocking` under `with:` in the caller.
+
+Release: bump `lib/thecore_settings/version.rb` (and `CHANGELOG.md`) and push to `release/3`. The
+line's publish job runs only on `release/3`, only when every job above is green and only for a
+version with no tag yet: it verifies the SBOM, pushes the gem to RubyGems.org (skipping a version
+already there), tags it and creates the GitHub release with the SBOM, its `.sha256` and the JUnit
+report attached. Then, in each host app, `bundle update thecore_settings --conservative` and commit
+`Gemfile.lock` together with the moved submodule pointer.
+
+The nightly is watched by the Nightly watcher (thecore ADR 0018): a red nightly becomes a
+"Nightly red" issue here.
+
+Configured in the GitHub repository settings, not in files: **CodeQL** default setup (report-only,
+Security → Code scanning), **secret scanning with push protection** (a push containing a
+recognised secret is rejected: remove it and rotate it, never bypass), **Dependabot alerts** with
+no `dependabot.yml`. When a finding needs work, open a GitHub issue (see Agent skills).
 
 ## Agent skills
 
