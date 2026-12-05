@@ -28,7 +28,9 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - name: jobs of this run
-        run: gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs" --jq '.jobs[] | {name, status, conclusion, steps: [.steps[] | {name, conclusion}]}'
+        run: |
+          gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs" \
+            --jq '.jobs[] | {name, status, conclusion, steps: [.steps[] | {name, conclusion}]}'
       - name: rerun failed jobs from inside the run (REST)
         continue-on-error: true
         run: gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
