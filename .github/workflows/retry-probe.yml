@@ -1,0 +1,36 @@
+# TRIAL ONLY (Odoo 6598): can a job rerun the failed jobs of its own run while the run is in
+# progress, and do the run's jobs tell a failed check step from an infrastructure failure?
+name: Retry probe
+
+on:
+  push:
+    branches: [atom-ci-v3-trial-retry]
+
+permissions:
+  contents: read
+
+jobs:
+  failing-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: a failing check
+        run: exit 1
+
+  rerun:
+    needs: failing-check
+    if: failure() && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.run_id }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: jobs of this run
+        run: gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs" --jq '.jobs[] | {name, status, conclusion, steps: [.steps[] | {name, conclusion}]}'
+      - name: rerun failed jobs from inside the run (REST)
+        continue-on-error: true
+        run: gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+      - name: rerun failed jobs from inside the run (gh run rerun)
+        run: gh run rerun "$RUN_ID" --failed --repo "$REPO"
