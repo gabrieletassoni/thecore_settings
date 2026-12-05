@@ -11,11 +11,6 @@ class CreateThecoreSettings < ActiveRecord::Migration[7.0]
       end
       t.text :raw
       t.string :label
-      if defined?(Paperclip)
-        t.attachment :file
-      elsif defined?(CarrierWave)
-        t.string :file
-      end
       t.timestamps
     end
 
