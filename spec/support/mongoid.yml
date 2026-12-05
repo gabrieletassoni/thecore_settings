@@ -1,6 +1,0 @@
-test:
-  clients:
-    default:
-      database: thecore_settings
-      hosts:
-        - localhost:27017

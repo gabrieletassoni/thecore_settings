@@ -133,16 +133,8 @@ module ThecoreSettings
       elsif key.end_with?('_enabled=')
         key = key[0..-10]
         v = get(key)
-        if ::ThecoreSettings.mongoid?
-          if ::Mongoid::VERSION >= "4.0.0"
-            v.set(enabled: args.first)
-          else
-            v.set("enabled", args.first)
-          end
-        else
-          v.enabled = args.first
-          v.save!
-        end
+        v.enabled = args.first
+        v.save!
         v.enabled
       elsif key.end_with?('=')
         key = key[0..-2]

@@ -34,24 +34,9 @@
   </ruby>
   <%= form.text_area field.method_name, field.html_attributes.reverse_merge(data: { richtext: 'codemirror', options: js_data.to_json }).reverse_merge({ value: field.form_value }) %>
 <% elsif @object.type == 'html' || @object.type == 'sanitized' || @object.type == 'sanitize' %>
-  <% if form.respond_to?(:cktext_area) %>
-    <%= javascript_include_tag "ckeditor/init" %>
-    <%= form.cktext_area :raw, :value => field.value, :rows => 10, :cols => 80 %>
-  <% elsif Object.const_defined?('Rich') %>
-    <%= form.text_area :raw, :value => field.value, :rows => 10, :cols => 80 %>
-    <%= javascript_include_tag "rich/base.js" %>
-    <script>
-      
-      var instance = CKEDITOR.instances['#{form.dom_id(field)}'];
-      if(instance) { CKEDITOR.remove(instance); }
-      CKEDITOR.replace('#{form.dom_id(field)}', #{Rich.options().to_json.html_safe});
-
-    </script>
-  <% else %>
-    <div class="alert alert-error">
-      <%= t('admin.settings.no_ckeditor_detected') %>
-    </div>
-    <%= form.text_area :raw, :value => field.value, :rows => 10, :cols => 80 %>
-  <% end %>
+  <div class="alert alert-error">
+    <%= t('admin.settings.no_ckeditor_detected') %>
+  </div>
+  <%= form.text_area :raw, :value => field.value, :rows => 10, :cols => 80 %>
 <% end %>
 <% end %>

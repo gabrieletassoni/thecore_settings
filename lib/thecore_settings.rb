@@ -9,7 +9,6 @@ module ThecoreSettings
   class PersistenceException < Exception
   end
 
-  autoload :Mongoid,           "thecore_settings/mongoid"
   autoload :Fallback,          "thecore_settings/fallback"
   autoload :Namespaced,        "thecore_settings/namespaced"
   autoload :Processing,        "thecore_settings/processing"
@@ -21,22 +20,6 @@ module ThecoreSettings
   autoload :Dumper,            "thecore_settings/dumper"
 
   class << self
-    def orm
-      if defined?(::Mongoid)
-        :mongoid
-      else
-        :active_record
-      end
-    end
-
-    def mongoid?
-      orm == :mongoid
-    end
-
-    def active_record?
-      orm == :active_record
-    end
-
     def apply_defaults!(file, verbose = false)
       if File.file?(file)
         puts "[settings] Loading from #{file}" if verbose
@@ -71,39 +54,8 @@ module ThecoreSettings
     end
 
     def migrate!
-      if ThecoreSettings.mongoid?
-        ThecoreSettings::Setting.where(:ns.exists => false).update_all(ns: 'main')
-        ThecoreSettings::Setting.all.each do |s|
-          s.kind = s.read_attribute(:type) if !s.read_attribute(:type).blank? && s.kind != s.read_attribute(:type)
-          s.save! if s.changed?
-          s.unset(:type)
-        end
-      else
-        if Settings.table_exists?
-          ThecoreSettings::Setting.where("ns IS NULL").update_all(ns: 'main')
-        end
-      end
-    end
-
-    def track_history!
-      return false unless Settings.table_exists?
-
-      if mongoid?
-        if ::Mongoid.const_defined?('History')
-          ThecoreSettings::Setting.send(:include, ::Mongoid::History::Trackable)
-          ThecoreSettings::Setting.send(:track_history, {track_create: true, track_destroy: true})
-        else
-          puts "[thecore_settings] WARN unable to track_history: Mongoid::History not loaded!"
-        end
-        if ::Mongoid.const_defined?('Userstamp')
-          ThecoreSettings::Setting.send(:include, ::Mongoid::Userstamp)
-        else
-          puts "[thecore_settings] WARN unable to track_history: Mongoid::Userstamp not loaded!"
-        end
-      elsif active_record?
-        if defined?(PaperTrail) && PaperTrail::Version.table_exists?
-          ThecoreSettings::Setting.send(:has_paper_trail)
-        end
+      if Settings.table_exists?
+        ThecoreSettings::Setting.where("ns IS NULL").update_all(ns: 'main')
       end
     end
   end

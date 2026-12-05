@@ -1,19 +1,11 @@
-if ThecoreSettings.active_record?
-  module ThecoreSettings
-    class Setting < ActiveRecord::Base
-    end
+module ThecoreSettings
+  class Setting < ActiveRecord::Base
   end
 end
 
 module ThecoreSettings
   class Setting
-    if ThecoreSettings.mongoid?
-      include ThecoreSettings::Mongoid
-    end
-
-    if ThecoreSettings.active_record?
-      self.table_name = "thecore_settings"
-    end
+    self.table_name = "thecore_settings"
 
     scope :enabled, -> { where(enabled: true) }
     scope :ns, ->(ns) { where(ns: ns) }

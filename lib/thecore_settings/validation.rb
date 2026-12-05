@@ -32,7 +32,7 @@ module ThecoreSettings
       def add_file_validator(base)
         base.validate if: :file_kind? do
           unless Settings.file_uploads_supported
-            raise '[thecore_settings] File kind requires either CarrierWave or Paperclip or Shrine. Check that thecore_settings is below them in Gemfile'
+            raise '[thecore_settings] File kind requires Shrine. Check that thecore_settings is below them in Gemfile'
           end
         end
       end
@@ -87,10 +87,6 @@ module ThecoreSettings
           end
         end
         if Object.const_defined?('Geocoder')
-          if ThecoreSettings.mongoid?
-            base.field(:coordinates, type: Array)
-            base.send(:include, Geocoder::Model::Mongoid)
-          end
           base.geocoded_by(:raw)
           base.after_validation(:geocode, if: :address_kind?)
         end

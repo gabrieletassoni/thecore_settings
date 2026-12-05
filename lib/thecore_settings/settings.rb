@@ -38,7 +38,7 @@ class Settings < BasicObject
     end
 
     def table_exists?
-      ThecoreSettings.mongoid? || ThecoreSettings::Setting.table_exists?
+      ThecoreSettings::Setting.table_exists?
     rescue ActiveRecord::NoDatabaseError
       false
     end

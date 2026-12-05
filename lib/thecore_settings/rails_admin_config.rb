@@ -30,11 +30,7 @@ module ThecoreSettings
           end
 
           list do
-            if Object.const_defined?('RailsAdminToggleable')
-              field :enabled, :toggle
-            else
-              field :enabled
-            end
+            field :enabled
             field :kind
             field :ns
             field :name
