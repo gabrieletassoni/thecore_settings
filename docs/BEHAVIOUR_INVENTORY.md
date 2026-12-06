@@ -1,6 +1,6 @@
 # Behaviour inventory: thecore_settings
 
-- **ATOM**: thecore_settings, release line 3 (3.3.0)
+- **ATOM**: thecore_settings, release line 3 (3.4.0)
 - **Last full audit**: none
 - **Seams**: Settings DSL (not drafted) · Setting model (not drafted) · Secret settings (not drafted) · Defaults and dump (not drafted) · Engine hooks (not drafted) · RailsAdmin config (not drafted)
 
@@ -29,6 +29,7 @@ and the SPOT builders).
 | RSpec `spec/` (Mongoid, never run) | all | D | deleted |
 | Shrine (`Uploads`, `ShrineUploader`, `determine_mime_type.rb`, `Settings.file_uploads_supported`/`_engine`, the `file` and `image` kinds) | File uploads | D | deleted in 3.3.0 with the `shrine` dependency |
 | Geocoder (`Validation#add_geo_validator`, `require_geocoder`, the create migration's `latitude`/`longitude`, the `address` kind) | Setting model | D | deleted in 3.3.0 with the `geocoder` dependency |
+| russian_phone (`Validation#add_phone_validator`, `require_russian_phone`, `load_phone`/`load_phones`, the `phone` and `phones` kinds, their translations and RailsAdmin field) | Setting model | D | deleted in 3.4.0 with the `russian_phone` dependency |
 
 **Settled** (2026-12-05, maintainer decision, thecore_settings#25 follow-up): `shrine` and
 `geocoder` were runtime dependencies this gem never required, so the `file`, `image` and `address`
@@ -37,3 +38,10 @@ created). No release/3 host or ATOM used those kinds, `Settings.file_uploads_*` 
 Shrine/Geocoder (MyIoT declares and requires geocoder itself for its own models), so both
 dependencies, the three kinds and `determine_mime_type.rb` were removed in 3.3.0. A leftover row of a
 removed kind is invalid on `kind` and its value reads as `nil`.
+
+**Settled** (2026-12-06, maintainer decision, thecore_settings#24): `russian_phone` (no declared
+licence, Russian-format only, a rails_admin_settings legacy) backed only the `phone` and `phones`
+kinds. No release/3 host or ATOM defined a setting of those kinds (code, seeds, config and defaults
+checked in all 11 hosts and every ATOM they resolve; local databases hold only `string` settings), so
+the dependency and both kinds were removed in 3.4.0, with the same leftover-row behaviour as 3.3.0.
+`mini_magick`, declared but never used here, went in the same release: hosts that use it declare it.

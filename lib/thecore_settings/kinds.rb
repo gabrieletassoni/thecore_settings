@@ -10,8 +10,6 @@ module ThecoreSettings
       'code',
       'sanitized',
       'yaml',
-      'phone',
-      'phones',
       'email',
       'url',
       'domain',

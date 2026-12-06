@@ -14,7 +14,7 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 |---|---|
 | `app/models/thecore_settings/setting.rb` | `ThecoreSettings::Setting`, one row per `(ns, key)` with a typed `raw` value |
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
-| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, phone, color, url, …; no file, image or address since 3.3.0), parsing and validation |
+| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, color, url, …; no file, image or address since 3.3.0, no phone or phones since 3.4.0), parsing and validation |
 | `lib/thecore_settings/rails_admin_config.rb`, `app/views/rails_admin/main/_setting_value.html.erb` | RailsAdmin list/edit configuration (moves to thecore_ui_rails_admin in its Phase A, thecore ADR 0014 kind A) |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
 | `db/migrate/` | Creates the table; migrates data from `rails_admin_settings` |
@@ -81,9 +81,8 @@ runs:
   Accepted findings go in `config/brakeman.ignore` (each with a note) or `.bundler-audit.yml` (each
   with an expiry and a note); there are none today.
 - **sbom**: the gem SBOM (CycloneDX JSON 1.7) and its `.sha256`.
-- **licences**: the licence report on the SBOM, **report-only** until #24 (russian_phone) is closed
-  (#23, the MIT declaration, closed in 3.3.1); then set `licence-gate: blocking` under `with:` in
-  the caller.
+- **licences**: the licence gate on the SBOM, **blocking** (`licence-gate: blocking` in the caller)
+  since 3.4.0, once #23 (MIT declaration, 3.3.1) and #24 (russian_phone removed, 3.4.0) closed.
 
 Release: bump `lib/thecore_settings/version.rb` (and `CHANGELOG.md`) and push to `release/3`. The
 line's publish job runs only on `release/3`, only when every job above is green and only for a

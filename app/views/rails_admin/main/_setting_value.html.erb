@@ -3,7 +3,7 @@
   <%= form.password_field :raw, value: nil, autocomplete: "new-password",
         placeholder: (@object.raw_in_database.present? ? t("admin.settings.secret_set", default: "Set: leave empty to keep it") : nil) %>
 <% else %>
-<% if ['string', 'integer', 'float', 'phone', 'email', 'url', 'domain'].include?(@object.type) %>
+<% if ['string', 'integer', 'float', 'email', 'url', 'domain'].include?(@object.type) %>
   <%= form.text_field :raw, :value => field.value %>
 <% end %>
 <% if @object.type == 'boolean' %>
@@ -11,7 +11,7 @@
 <% end %>
 <% if @object.type == 'color' %>
   <%= form.text_field :raw, :value => field.value, 'data-color' => true, style: "background-color: ##{field.value}" %>
-<% elsif %w(text simple_format simple_format_raw strip_tags yaml json phones).include?( @object.type ) %>
+<% elsif %w(text simple_format simple_format_raw strip_tags yaml json).include?( @object.type ) %>
   <%= form.text_area :raw, :value => field.value, :rows => 10, :cols => 80 %>
 <% elsif @object.type == 'code' || @object.type == 'sanitize_code' %>
   <ruby>
