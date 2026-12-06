@@ -1,3 +1,14 @@
+## 3.3.0 (2026-12-06)
+
+Removed the `shrine` and `geocoder` runtime dependencies, which this gem declared but never
+required (thecore_settings#25 follow-up, thecore ADR 0014 kind D), and with them the setting kinds
+that needed them: `file` and `image` (`ThecoreSettings::Uploads`, its Shrine uploader, the never
+required `determine_mime_type.rb`, `Settings.file_uploads_supported` / `file_uploads_engine`,
+`Setting#upload_kind?` / `#upload_type?` / `#to_path` and the RailsAdmin upload field) and `address`
+(geocoding of `raw`; the create migration no longer adds `latitude`/`longitude`). No release/3 host
+or ATOM used them. A setting of a removed kind is now invalid on `kind`; one already stored reads as
+`nil`.
+
 ## 3.2.0 (2026-12-05)
 
 On the ATOM CI line `atom-ci/v3` (thecore_settings#25, thecore ADR 0011-0016): lint (rubocop on
