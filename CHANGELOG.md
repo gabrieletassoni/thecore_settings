@@ -1,3 +1,17 @@
+## 3.4.0 (2026-12-06)
+
+Removed the `russian_phone` runtime dependency (no declared licence, Russian-format only, a
+rails_admin_settings legacy) and the `phone` and `phones` setting kinds that used it
+(thecore_settings#24): `Setting#phone_kind?` / `#phones_kind?` (and `_type?`), their validation,
+the `require_russian_phone` helper, the `phone_invalid` / `phones_invalid` translations and the
+RailsAdmin field. No release/3 host or ATOM defined a setting of those kinds. As in 3.3.0, a setting
+of a removed kind is now invalid on `kind`; one already stored reads as `nil`.
+
+Removed `mini_magick` from the runtime dependencies: this gem never used it. A host that uses
+MiniMagick declares `gem "mini_magick"` in its own Gemfile (MyTask IMAS does, for `lib/pdf_report.rb`).
+
+The licence gate is now blocking: with #23 and #24 closed, the runtime closure has no violation.
+
 ## 3.3.1 (2026-12-06)
 
 Declares the MIT licence (thecore_settings#23, thecore ADR 0015): `spec.license = "MIT"`, and the
