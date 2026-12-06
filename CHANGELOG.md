@@ -1,3 +1,10 @@
+## 3.3.1 (2026-12-06)
+
+Declares the MIT licence (thecore_settings#23, thecore ADR 0015): `spec.license = "MIT"`, and the
+licence file is now `LICENSE` (was `MIT-LICENSE`, the same MIT text, copyright 2016-2026 Gabriele
+Tassoni), packaged in the gem. The licence gate no longer reports thecore_settings as undeclared,
+here or in the ATOMs that depend on it.
+
 ## 3.3.0 (2026-12-06)
 
 Removed the `shrine` and `geocoder` runtime dependencies, which this gem declared but never
