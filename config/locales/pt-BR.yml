@@ -3,8 +3,6 @@ pt-BR:
     settings:
       label: 'Configurações'
       no_ckeditor_detected: CKEditor não encontrado &mdash; exibindo como texto simples
-      phone_invalid: Telefone incorreto
-      phones_invalid: "Telefone incorreto: %{phones}"
       email_invalid: Email incorreto
       yaml_invalid: YAML incorreto
       json_invalid: JSON incorreto

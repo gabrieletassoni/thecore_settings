@@ -18,7 +18,6 @@ module ThecoreSettings
         add_color_validator(base)
         add_email_validator(base)
         add_url_validator(base)
-        add_phone_validator(base)
         add_yaml_validator(base)
         add_json_validator(base)
       end
@@ -47,27 +46,6 @@ module ThecoreSettings
             self.raw = Addressable::URI.heuristic_parse(self.raw).host unless self.raw.blank?
           end
         end
-      end
-
-      def add_phone_validator(base)
-        base.validate if: :phone_kind? do
-          require_russian_phone do
-            errors.add(:raw, I18n.t('admin.settings.phone_invalid')) unless raw.blank? || RussianPhone::Number.new(raw).valid?
-          end
-        end
-
-        base.validate if: :phones_kind? do
-          require_russian_phone do
-            unless raw.blank?
-              invalid_phones = raw.gsub("\r", '').split("\n").inject([]) do |memo, value|
-                memo << value unless RussianPhone::Number.new(value).valid?
-                memo
-              end
-              errors.add(:raw, I18n.t('admin.settings.phones_invalid', phones: invalid_phones * ', ')) unless invalid_phones.empty?
-            end
-          end
-        end
-
       end
 
       def add_yaml_validator(base)

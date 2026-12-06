@@ -27,14 +27,10 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rails", ">= 8.1", "< 8.2"
   # https://github.com/dtao/safe_yaml
   spec.add_dependency "safe_yaml", "~> 1.0"
-  # https://gitlab.com/rocket-science/russian_phone
-  spec.add_dependency "russian_phone", "~> 0.8"
   # https://github.com/rgrove/sanitize
   spec.add_dependency "sanitize", "~> 7.0"
   # https://github.com/validates-email-format-of/validates_email_format_of
   spec.add_dependency "validates_email_format_of", "~> 1.8"
   # https://github.com/sporkmonger/addressable
   spec.add_dependency "addressable", "~> 2.8"
-  # https://github.com/minimagick/minimagick
-  spec.add_dependency "mini_magick", "~> 5.1"
 end

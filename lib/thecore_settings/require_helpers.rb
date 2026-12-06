@@ -11,16 +11,6 @@ module ThecoreSettings
   module RequireHelpers
     private
 
-    def require_russian_phone
-      begin
-        require 'russian_phone'
-        yield
-      rescue LoadError => e
-        e.message << " [thecore_settings] Please add gem 'russian_phone' to use phone settings"
-        raise e
-      end
-    end
-
     def require_safe_yaml
       begin
         # safe_yaml/load, not safe_yaml: the latter redefines YAML.load_file for the whole

@@ -10,7 +10,7 @@ module ThecoreSettings
     end
 
     def text_kind?
-      (ThecoreSettings.kinds - ['phone', 'phones', 'integer', 'float', 'yaml', 'json', 'boolean']).include? kind
+      (ThecoreSettings.kinds - ['integer', 'float', 'yaml', 'json', 'boolean']).include? kind
     end
 
     def html_kind?
@@ -41,7 +41,7 @@ module ThecoreSettings
     end
 
     def to_s
-      if yaml_kind? || json_kind? || phone_kind? || integer_kind? || float_kind?
+      if yaml_kind? || json_kind? || integer_kind? || float_kind?
 
         raw
       else
@@ -90,21 +90,13 @@ module ThecoreSettings
         nil
       elsif boolean_kind?
         false
-      elsif phone_kind?
-        require_russian_phone do
-          RussianPhone::Number.new('')
-        end
-      elsif phones_kind?
-        []
       else
         nil
       end
     end
 
     def default_serializable_value
-      if phones_kind?
-        ''
-      elsif boolean_type?
+      if boolean_type?
         'false'
       else
         default_value
@@ -140,18 +132,6 @@ module ThecoreSettings
       text
     end
 
-    def load_phone
-      require_russian_phone do
-        RussianPhone::Number.new(raw)
-      end
-    end
-
-    def load_phones
-      require_russian_phone do
-        raw.gsub("\r", '').split("\n").map{|i| RussianPhone::Number.new(i)}
-      end
-    end
-
     def load_yaml
       if defined?(Psych) && Psych.respond_to?(:safe_load)
         Psych.safe_load(raw)
@@ -179,10 +159,6 @@ module ThecoreSettings
         load_json
       elsif boolean_kind?
         raw == 'true'
-      elsif phone_kind?
-        load_phone
-      elsif phones_kind?
-        load_phones
       else
         puts "[thecore_settings] Unknown field kind: #{kind}"
         nil
