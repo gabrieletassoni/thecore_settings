@@ -11,18 +11,6 @@ module ThecoreSettings
               object = bindings[:object]
               if object.secret?
                 object.raw.present? ? "••••••••" : "-"
-              elsif object.file_kind? and !defined?(Shrine) and object.to_path.present?
-                if object.file.url.blank?
-                  "-"
-                else
-                  "<a href='#{CGI::escapeHTML(object.file.url)}'>#{CGI::escapeHTML(object.to_path)}</a>".html_safe
-                end
-              elsif object.image_kind? and !defined?(Shrine) and !object.file.nil?
-                if object.file.url.blank?
-                  "-"
-                else
-                  "<a href='#{CGI::escapeHTML(object.file.url)}'><img src='#{CGI::escapeHTML(object.file.url)}' /></a>".html_safe
-                end
               else
                 value
               end
@@ -53,16 +41,6 @@ module ThecoreSettings
             end
             field :raw do
               partial "setting_value"
-              visible do
-                !bindings[:object].upload_kind?
-              end
-            end
-            if Settings.file_uploads_supported
-              field :file, Settings.file_uploads_engine do
-                visible do
-                  bindings[:object].upload_kind?
-                end
-              end
             end
           end
         end

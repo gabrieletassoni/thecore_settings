@@ -152,13 +152,7 @@ module ThecoreSettings
     end
 
     def write_to_database(key, options)
-      is_file = !options[:kind].nil? && (options[:kind] == 'image' || options[:kind] == 'file')
-      if is_file
-        options[:raw] = ''
-        file = options[:value]
-      else
-        options[:raw] = options[:value]
-      end
+      options[:raw] = options[:value]
 
       options.delete(:value)
       options.delete(:default)
@@ -189,12 +183,6 @@ module ThecoreSettings
         # Pre Rails 6.1 vs Post Rails 6.1
         # In Rails 6.1 update_attributes has been deprecated
         @settings[key].respond_to?('update_attributes!') ? @settings[key].update_attributes!(opts) : @settings[key].update!(opts)
-      end
-      if is_file
-        if options[:overwrite] != false || !@settings[key].file?
-          @settings[key].file = file
-          @settings[key].save!
-        end
       end
       @settings[key]
     end

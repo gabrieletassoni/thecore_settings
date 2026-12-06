@@ -16,25 +16,15 @@ module ThecoreSettings
 
       def add_validators(base)
         add_color_validator(base)
-        add_file_validator(base)
         add_email_validator(base)
         add_url_validator(base)
         add_phone_validator(base)
-        add_geo_validator(base)
         add_yaml_validator(base)
         add_json_validator(base)
       end
 
       def add_color_validator(base)
         base.validates_with(ThecoreSettings::HexColorValidator, attributes: :raw, if: :color_kind?)
-      end
-
-      def add_file_validator(base)
-        base.validate if: :file_kind? do
-          unless Settings.file_uploads_supported
-            raise '[thecore_settings] File kind requires Shrine. Check that thecore_settings is below them in Gemfile'
-          end
-        end
       end
 
       def add_email_validator(base)
@@ -78,18 +68,6 @@ module ThecoreSettings
           end
         end
 
-      end
-
-      def add_geo_validator(base)
-        base.validate if: :address_kind? do
-          require_geocoder do
-            # just raise error if we are trying to use address kind without geocoder
-          end
-        end
-        if Object.const_defined?('Geocoder')
-          base.geocoded_by(:raw)
-          base.after_validation(:geocode, if: :address_kind?)
-        end
       end
 
       def add_yaml_validator(base)

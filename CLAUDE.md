@@ -14,9 +14,8 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 |---|---|
 | `app/models/thecore_settings/setting.rb` | `ThecoreSettings::Setting`, one row per `(ns, key)` with a typed `raw` value |
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
-| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, phone, color, file, …), parsing and validation |
+| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, phone, color, url, …; no file, image or address since 3.3.0), parsing and validation |
 | `lib/thecore_settings/rails_admin_config.rb`, `app/views/rails_admin/main/_setting_value.html.erb` | RailsAdmin list/edit configuration (moves to thecore_ui_rails_admin in its Phase A, thecore ADR 0014 kind A) |
-| `lib/thecore_settings/storage/`, `uploads.rb` | File-typed settings (Shrine only, when the host has required it) |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
 | `db/migrate/` | Creates the table; migrates data from `rails_admin_settings` |
 

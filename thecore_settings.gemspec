@@ -32,12 +32,8 @@ Gem::Specification.new do |spec|
   spec.add_dependency "sanitize", "~> 7.0"
   # https://github.com/validates-email-format-of/validates_email_format_of
   spec.add_dependency "validates_email_format_of", "~> 1.8"
-  # https://github.com/alexreisner/geocoder
-  spec.add_dependency "geocoder", "~> 1.8"
   # https://github.com/sporkmonger/addressable
   spec.add_dependency "addressable", "~> 2.8"
   # https://github.com/minimagick/minimagick
   spec.add_dependency "mini_magick", "~> 5.1"
-  # https://github.com/shrinerb/shrine
-  spec.add_dependency "shrine", "~> 3.6"
 end

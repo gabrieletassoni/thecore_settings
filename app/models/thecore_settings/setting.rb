@@ -12,7 +12,6 @@ module ThecoreSettings
 
     include ThecoreSettings::RequireHelpers
     include ThecoreSettings::Processing
-    include ThecoreSettings::Uploads
     include ThecoreSettings::Validation
 
     # A key that names a secret (smtp.password, sql.password, the SMB shares' password,
@@ -61,21 +60,9 @@ module ThecoreSettings
       self.raw = raw_in_database if raw.blank? && raw_in_database.present?
     end
 
-    def to_path
-      if value.nil?
-        nil
-      else
-        'public' + URI.parse(value).path
-      end
-    end
-
     def as_yaml(options = {})
       v = {type: type, enabled: enabled, label: label}
-      if upload_type?
-        v[:value] = to_path
-      else
-        v[:value] = raw
-      end
+      v[:value] = raw
       v.stringify_keys!
       v
     end

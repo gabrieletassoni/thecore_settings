@@ -15,7 +15,6 @@ module ThecoreSettings
   autoload :Validation,        "thecore_settings/validation"
   autoload :RequireHelpers,    "thecore_settings/require_helpers"
   autoload :RailsAdminConfig,  "thecore_settings/rails_admin_config"
-  autoload :Uploads,           "thecore_settings/uploads"
   autoload :HexColorValidator, "thecore_settings/hex_color_validator"
   autoload :Dumper,            "thecore_settings/dumper"
 
@@ -39,14 +38,7 @@ module ThecoreSettings
       n = Settings.ns(namespace)
       vals.each_pair do |key, val|
         val.symbolize_keys!
-        if !val[:kind].nil? && (val[:kind] == 'file' || val[:kind] == 'image')
-          unless Settings.file_uploads_supported
-            raise PersistenceException, "Fatal: setting #{key} is #{val[:type]} but file upload engine is not detected"
-          end
-          value = File.open(Settings.root_file_path.join(val.delete(:value)))
-        else
-          value = val.delete(:value)
-        end
+        value = val.delete(:value)
         puts "#{key} - default '#{value}' current '#{Settings.get(key).raw}'" if verbose
         n.set(key, value, val.merge(overwrite: false))
       end

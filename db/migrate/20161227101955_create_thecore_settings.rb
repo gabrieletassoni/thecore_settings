@@ -5,10 +5,6 @@ class CreateThecoreSettings < ActiveRecord::Migration[7.0]
       t.string :kind, null: false, default: 'string'
       t.string :ns, default: 'main'
       t.string :key, null: false
-      if Object.const_defined?('Geocoder')
-        t.float :latitude
-        t.float :longitude
-      end
       t.text :raw
       t.string :label
       t.timestamps
