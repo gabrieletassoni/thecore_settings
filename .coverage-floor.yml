@@ -1,6 +1,7 @@
 # Coverage floor (percent) of the ATOM CI line's test job: CI fails below it. Set at the coverage
 # measured by CI when thecore_settings joined the line (thecore_settings#25, 2026-12-05); raise it by hand
 # after each Behaviour inventory seam lands, never lower it. Raised to the 3.3.0 measure (62.74% / 44.57%) when the Shrine and Geocoder
-# code went (thecore_settings#25 follow-up).
-line: 62.7
-branch: 44.5
+# code went (thecore_settings#25 follow-up), and to the 3.4.0 measure (65.31% / 48.40%) when the
+# russian_phone code went (thecore_settings#24).
+line: 65.3
+branch: 48.4
