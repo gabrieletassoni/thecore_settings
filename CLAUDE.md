@@ -81,8 +81,9 @@ runs:
   Accepted findings go in `config/brakeman.ignore` (each with a note) or `.bundler-audit.yml` (each
   with an expiry and a note); there are none today.
 - **sbom**: the gem SBOM (CycloneDX JSON 1.7) and its `.sha256`.
-- **licences**: the licence report on the SBOM, **report-only** until #23 (declare MIT) and #24
-  (russian_phone) are closed; then set `licence-gate: blocking` under `with:` in the caller.
+- **licences**: the licence report on the SBOM, **report-only** until #24 (russian_phone) is closed
+  (#23, the MIT declaration, closed in 3.3.1); then set `licence-gate: blocking` under `with:` in
+  the caller.
 
 Release: bump `lib/thecore_settings/version.rb` (and `CHANGELOG.md`) and push to `release/3`. The
 line's publish job runs only on `release/3`, only when every job above is green and only for a
