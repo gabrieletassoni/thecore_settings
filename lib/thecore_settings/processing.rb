@@ -13,10 +13,6 @@ module ThecoreSettings
       (ThecoreSettings.kinds - ['phone', 'phones', 'integer', 'float', 'yaml', 'json', 'boolean']).include? kind
     end
 
-    def upload_kind?
-      ['file', 'image'].include? kind
-    end
-
     def html_kind?
       ['html', 'code', 'sanitize', 'sanitize_code', 'strip_tags', 'simple_format', 'simple_format_raw', 'sanitized'].include? kind
     end
@@ -26,21 +22,10 @@ module ThecoreSettings
     end
 
     alias_method :text_type?, :text_kind?
-    alias_method :upload_type?, :upload_kind?
     alias_method :html_type?, :html_kind?
 
     def value
-      if upload_kind?
-        unless defined?(Shrine)
-          if file?
-            file.url
-          else
-            nil
-          end
-        else
-          file.url if file.present?
-        end
-      elsif raw.blank? || disabled?
+      if raw.blank? || disabled?
         default_value
       else
         processed_value
@@ -48,9 +33,7 @@ module ThecoreSettings
     end
 
     def blank?
-      if file_kind?
-        file.url.nil?
-      elsif raw.blank? || disabled?
+      if raw.blank? || disabled?
         true
       else
         false
@@ -200,8 +183,6 @@ module ThecoreSettings
         load_phone
       elsif phones_kind?
         load_phones
-      elsif file_kind?
-        file.url
       else
         puts "[thecore_settings] Unknown field kind: #{kind}"
         nil

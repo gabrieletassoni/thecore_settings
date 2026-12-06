@@ -1,8 +1,8 @@
 # Behaviour inventory: thecore_settings
 
-- **ATOM**: thecore_settings, release line 3 (3.2.0)
+- **ATOM**: thecore_settings, release line 3 (3.3.0)
 - **Last full audit**: none
-- **Seams**: Settings DSL (not drafted) · Setting model (not drafted) · Secret settings (not drafted) · File uploads (not drafted) · Defaults and dump (not drafted) · Engine hooks (not drafted) · RailsAdmin config (not drafted)
+- **Seams**: Settings DSL (not drafted) · Setting model (not drafted) · Secret settings (not drafted) · Defaults and dump (not drafted) · Engine hooks (not drafted) · RailsAdmin config (not drafted)
 
 The functional description of this ATOM and its test backlog (thecore ADR 0013). Entries are
 drafted and confirmed seam by seam with the `behaviour-inventory` skill (thecore-skills plugin);
@@ -18,24 +18,22 @@ and the SPOT builders).
 
 | guard | seam | kind | action |
 | --- | --- | --- | --- |
-| `app/models/thecore_settings/setting.rb:93` `Object.const_defined?('RailsAdmin')` | RailsAdmin config | A | moves to thecore_ui_rails_admin with `lib/thecore_settings/rails_admin_config.rb` and `app/views/rails_admin/main/_setting_value.html.erb`, in its Phase A (thecore_ui_rails_admin#23), released as a pair |
+| `app/models/thecore_settings/setting.rb:80` `Object.const_defined?('RailsAdmin')` | RailsAdmin config | A | moves to thecore_ui_rails_admin with `lib/thecore_settings/rails_admin_config.rb` and `app/views/rails_admin/main/_setting_value.html.erb`, in its Phase A (thecore_ui_rails_admin#23), released as a pair |
 | `lib/thecore_settings/rails_admin_config.rb:4` `base.respond_to?(:rails_admin)` | RailsAdmin config | A | moves with the file above |
-| `lib/thecore_settings/rails_admin_config.rb:14,20` `!defined?(Shrine)` | RailsAdmin config | A | moves with the file above (the non-Shrine link rendering is a Paperclip/CarrierWave leftover: decide there) |
+| `rails_admin_config.rb` `!defined?(Shrine)`, `Settings.file_uploads_supported` (file/image list rendering and upload field) | RailsAdmin config | D | deleted in 3.3.0 with the file and image kinds |
 | Mongoid (`ThecoreSettings::Mongoid`, `orm`, `mongoid?`, `active_record?`, Mongoid branches in `migrate!`, `Namespaced`, `Settings.table_exists?`, `Validation`, `ShrineUploader`) | Setting model | D | deleted |
 | Paperclip / CarrierWave (`Uploads`, `CarrierWaveUploader`, the create migration's `file` column) | File uploads | D | deleted |
 | PaperTrail, Mongoid::History, Mongoid::Userstamp (`ThecoreSettings.track_history!`) | Setting model | D | deleted |
 | Rich, ckeditor (`form.respond_to?(:cktext_area)`) in `_setting_value.html.erb` | RailsAdmin config | D | deleted |
 | `RailsAdminToggleable` in `rails_admin_config.rb` | RailsAdmin config | D | deleted |
 | RSpec `spec/` (Mongoid, never run) | all | D | deleted |
+| Shrine (`Uploads`, `ShrineUploader`, `determine_mime_type.rb`, `Settings.file_uploads_supported`/`_engine`, the `file` and `image` kinds) | File uploads | D | deleted in 3.3.0 with the `shrine` dependency |
+| Geocoder (`Validation#add_geo_validator`, `require_geocoder`, the create migration's `latitude`/`longitude`, the `address` kind) | Setting model | D | deleted in 3.3.0 with the `geocoder` dependency |
 
-**Open questions** (inside the dependency closure, so not optional integrations, but guarded as if
-they were; settle when drafting the seam):
-
-- `lib/thecore_settings/uploads.rb:9`, `lib/thecore_settings/processing.rb:34` `defined?(Shrine)`:
-  shrine is a runtime dependency, but this gem never requires it, so file settings work only when
-  the host (or an ATOM loaded earlier) has required it; in the Dummy app they are off. Options:
-  require shrine here and drop the guards / keep the load-order probe as a host contract.
-  `lib/thecore_settings/determine_mime_type.rb` (a copy of Shrine's plugin) is never required.
-- `lib/thecore_settings/validation.rb:89`, `db/migrate/20161227101955_create_thecore_settings.rb:8`
-  `Object.const_defined?('Geocoder')`: same for geocoder (runtime dependency, never required here).
-  Options: require geocoder and drop the guards / drop the address kind and the dependency.
+**Settled** (2026-12-05, maintainer decision, thecore_settings#25 follow-up): `shrine` and
+`geocoder` were runtime dependencies this gem never required, so the `file`, `image` and `address`
+kinds worked only if something else had loaded them (and Shrine's `file_data` column was never
+created). No release/3 host or ATOM used those kinds, `Settings.file_uploads_*` or this gem's
+Shrine/Geocoder (MyIoT declares and requires geocoder itself for its own models), so both
+dependencies, the three kinds and `determine_mime_type.rb` were removed in 3.3.0. A leftover row of a
+removed kind is invalid on `kind` and its value reads as `nil`.

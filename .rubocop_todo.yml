@@ -66,20 +66,11 @@ Layout/EmptyLinesAroundMethodBody:
     - 'lib/thecore_settings/validation.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, empty_lines_except_namespace, empty_lines_special, no_empty_lines
-Layout/EmptyLinesAroundModuleBody:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-    - 'lib/thecore_settings/storage/shrine_uploader.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyleAlignWith.
 # SupportedStylesAlignWith: keyword, variable, start_of_line
 Layout/EndAlignment:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
-    - 'lib/thecore_settings/storage/shrine_uploader.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowForAlignment, AllowBeforeTrailingComments, ForceEqualSignAlignment.
@@ -92,29 +83,6 @@ Layout/ExtraSpacing:
 # SupportedStyles: special_inside_parentheses, consistent, align_brackets
 Layout/FirstArrayElementIndentation:
   EnforcedStyle: consistent
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: special_inside_parentheses, consistent, align_braces
-Layout/FirstHashElementIndentation:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowMultipleStyles, EnforcedHashRocketStyle, EnforcedColonStyle, EnforcedLastArgumentHashStyle.
-# SupportedHashRocketStyles: key, separator, table
-# SupportedColonStyles: key, separator, table
-# SupportedLastArgumentHashStyles: always_inspect, always_ignore, ignore_implicit, ignore_explicit
-Layout/HashAlignment:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: Width, EnforcedStyleAlignWith, AllowedPatterns.
-# SupportedStylesAlignWith: start_of_line, relative_to_receiver
-Layout/IndentationWidth:
-  Exclude:
-    - 'lib/thecore_settings/storage/shrine_uploader.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle, IndentationWidth.
@@ -138,13 +106,6 @@ Layout/SpaceAroundOperators:
 Layout/SpaceBeforeBlockBraces:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: require_no_space, require_space
-Layout/SpaceInLambdaLiteral:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle, EnforcedStyleForEmptyBraces, SpaceBeforeBlockParameters.
@@ -183,12 +144,6 @@ Lint/AmbiguousRegexpLiteral:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
 
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: AllowSafeAssignment.
-Lint/AssignmentInCondition:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
 # Configuration parameters: IgnoreLiteralBranches, IgnoreConstantBranches, IgnoreDuplicateElseBranch.
 Lint/DuplicateBranch:
   Exclude:
@@ -226,11 +181,6 @@ Lint/RedundantStringCoercion:
   Exclude:
     - 'lib/thecore_settings/tasks.rb'
 
-# Configuration parameters: AllowComments, AllowNil.
-Lint/SuppressedException:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle.
 # SupportedStyles: strict, consistent
@@ -252,7 +202,6 @@ Lint/UnusedBlockArgument:
 Lint/UnusedMethodArgument:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/settings.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -264,7 +213,6 @@ Lint/UselessAssignment:
 Metrics/AbcSize:
   Exclude:
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
     - 'lib/thecore_settings/rails_admin_config.rb'
@@ -299,7 +247,6 @@ Metrics/CyclomaticComplexity:
 Metrics/MethodLength:
   Exclude:
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/kinds.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
@@ -323,13 +270,6 @@ Metrics/PerceivedComplexity:
 Naming/AccessorMethodName:
   Exclude:
     - 'lib/thecore_settings/settings.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, BlockForwardingName.
-# SupportedStyles: anonymous, explicit
-Naming/BlockForwarding:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
 
 # Configuration parameters: MinNameLength, AllowNamesEndingInNumbers, AllowedNames, ForbiddenNames.
 # AllowedNames: as, at, by, cc, db, id, if, in, io, ip, of, on, os, pp, to
@@ -447,7 +387,6 @@ Style/AndOr:
 # RedundantBlockArgumentNames: blk, block, proc
 Style/ArgumentsForwarding:
   Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/settings.rb'
 
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -491,7 +430,6 @@ Style/Documentation:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/dumper.rb'
     - 'lib/thecore_settings/engine.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
@@ -499,8 +437,6 @@ Style/Documentation:
     - 'lib/thecore_settings/processing.rb'
     - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
-    - 'lib/thecore_settings/storage/shrine_uploader.rb'
-    - 'lib/thecore_settings/uploads.rb'
     - 'lib/thecore_settings/validation.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -542,9 +478,7 @@ Style/FrozenStringLiteralComment:
     - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/settings.rb'
-    - 'lib/thecore_settings/storage/shrine_uploader.rb'
     - 'lib/thecore_settings/tasks.rb'
-    - 'lib/thecore_settings/uploads.rb'
     - 'lib/thecore_settings/validation.rb'
     - 'lib/thecore_settings/version.rb'
     - 'test/dummy/Rakefile'
@@ -566,8 +500,6 @@ Style/FrozenStringLiteralComment:
 Style/GuardClause:
   Exclude:
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
-    - 'lib/thecore_settings/uploads.rb'
     - 'lib/thecore_settings/validation.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -582,7 +514,6 @@ Style/HashSyntax:
 Style/IfUnlessModifier:
   Exclude:
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/settings.rb'
@@ -596,13 +527,6 @@ Style/IfWithBooleanLiteralBranches:
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/processing.rb'
 
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: line_count_dependent, lambda, literal
-Style/Lambda:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
 Style/MissingRespondToMissing:
   Exclude:
     - 'lib/thecore_settings/fallback.rb'
@@ -615,13 +539,6 @@ Style/MultipleComparison:
   Exclude:
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/namespaced.rb'
-
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle, Recursive.
-# SupportedStyles: literals, strict
-Style/MutableConstant:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle.
@@ -665,11 +582,6 @@ Style/RedundantBegin:
     - 'lib/thecore_settings/require_helpers.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
-Style/RedundantCapitalW:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
 Style/RedundantRegexpCharacterClass:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
@@ -702,11 +614,9 @@ Style/StringLiterals:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/tasks.rb'
-    - 'lib/thecore_settings/uploads.rb'
     - 'lib/thecore_settings/version.rb'
     - 'test/dummy/Rakefile'
     - 'test/dummy/config.ru'
@@ -724,7 +634,6 @@ Style/StringLiterals:
 # SupportedStyles: single_quotes, double_quotes
 Style/StringLiteralsInInterpolation:
   Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'test/dummy/config/boot.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
@@ -744,13 +653,6 @@ Style/SymbolArray:
 Style/TrailingCommaInArrayLiteral:
   Exclude:
     - 'lib/thecore_settings/kinds.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyleForMultiline.
-# SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
-Style/TrailingCommaInHashLiteral:
-  Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Style/UnlessElse:
@@ -774,7 +676,6 @@ Style/YAMLFileRead:
 # URISchemes: http, https
 Layout/LineLength:
   Exclude:
-    - 'lib/thecore_settings/determine_mime_type.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'

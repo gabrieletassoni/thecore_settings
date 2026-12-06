@@ -64,16 +64,6 @@ module ThecoreSettings
       end
     end
 
-    def require_geocoder
-      begin
-        require 'geocoder'
-        yield
-      rescue LoadError => e
-        e.message << " [thecore_settings] Please add gem 'validates_email_format_of' to your Gemfile to use email kind settings"
-        raise e
-      end
-    end
-
     def require_addressable
       begin
         require 'addressable/uri'

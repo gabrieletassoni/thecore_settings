@@ -3,9 +3,6 @@ require 'thread'
 # we are inheriting from BasicObject so we don't get a bunch of methods from
 # Kernel or Object
 class Settings < BasicObject
-  cattr_accessor :file_uploads_supported, :file_uploads_engine
-  @@file_uploads_supported = false
-  @@file_uploads_engine = false
   @@namespaces = {}
   @@mutex = ::Mutex.new
 
