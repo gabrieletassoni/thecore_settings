@@ -1,3 +1,14 @@
+## 3.5.0 (2026-12-10)
+
+Removed the RailsAdmin configuration of `ThecoreSettings::Setting`: the `ThecoreSettings::RailsAdminConfig`
+module (public API, hence the minor bump), the `_setting_value.html.erb` partial and the
+`Object.const_defined?('RailsAdmin')` guard in the model (thecore ADR 0014 kind A). They moved to
+thecore_ui_rails_admin 3.10.0, which depends on both RailsAdmin and this gem and tests the Secret
+setting masking there (SET-007, SET-008; thecore_ui_rails_admin#23). Released as a pair:
+thecore_ui_rails_admin 3.10.0 requires thecore_settings >= 3.5.0. A host on an older
+thecore_ui_rails_admin must update both together, or the Settings page in RailsAdmin loses its
+masking and value partial. The `admin.settings.*` translations stay here.
+
 ## 3.4.0 (2026-12-06)
 
 Removed the `russian_phone` runtime dependency (no declared licence, Russian-format only, a
