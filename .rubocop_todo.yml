@@ -114,7 +114,6 @@ Layout/SpaceBeforeBlockBraces:
 Layout/SpaceInsideBlockBraces:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle, EnforcedStyleForEmptyBraces.
@@ -187,7 +186,6 @@ Lint/RedundantStringCoercion:
 Lint/SymbolConversion:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: IgnoreEmptyBlocks, AllowUnusedKeywordArguments.
@@ -215,15 +213,8 @@ Metrics/AbcSize:
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/settings.rb'
     - 'lib/thecore_settings/validation.rb'
-
-# Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
-# AllowedMethods: refine
-Metrics/BlockLength:
-  Exclude:
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # Configuration parameters: CountBlocks, CountModifierForms, Max.
 Metrics/BlockNesting:
@@ -241,7 +232,6 @@ Metrics/CyclomaticComplexity:
   Exclude:
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
@@ -250,7 +240,6 @@ Metrics/MethodLength:
     - 'lib/thecore_settings/kinds.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/settings.rb'
     - 'lib/thecore_settings/validation.rb'
 
@@ -265,7 +254,6 @@ Metrics/PerceivedComplexity:
   Exclude:
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 Naming/AccessorMethodName:
   Exclude:
@@ -298,13 +286,11 @@ Rails/Output:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/tasks.rb'
 
 Rails/OutputSafety:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Rails/Presence:
@@ -345,7 +331,6 @@ Rails/TimeZone:
 Rails/UniqBeforePluck:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Rails/WhereEquals:
@@ -378,7 +363,6 @@ Style/Alias:
 Style/AndOr:
   Exclude:
     - 'lib/thecore_settings/engine.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowOnlyRestArgument, UseAnonymousForwarding, RedundantRestArgumentNames, RedundantKeywordRestArgumentNames, RedundantBlockArgumentNames.
@@ -402,11 +386,6 @@ Style/ClassVars:
   Exclude:
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/settings.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-Style/ColonMethodCall:
-  Exclude:
-    - 'lib/thecore_settings/rails_admin_config.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Style/CombinableDefined:
@@ -435,7 +414,6 @@ Style/Documentation:
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/kinds.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/validation.rb'
 
@@ -475,7 +453,6 @@ Style/FrozenStringLiteralComment:
     - 'lib/thecore_settings/kinds.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/settings.rb'
     - 'lib/thecore_settings/tasks.rb'
@@ -564,11 +541,6 @@ Style/PerlBackrefs:
   Exclude:
     - 'lib/thecore_settings/processing.rb'
 
-# This cop supports safe autocorrection (--autocorrect).
-Style/Proc:
-  Exclude:
-    - 'lib/thecore_settings/rails_admin_config.rb'
-
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: EnforcedStyle, AllowedCompactTypes.
 # SupportedStyles: compact, exploded
@@ -614,7 +586,6 @@ Style/StringLiterals:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/tasks.rb'
     - 'lib/thecore_settings/version.rb'
@@ -679,7 +650,6 @@ Layout/LineLength:
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/rails_admin_config.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/validation.rb'
     - 'test/dummy/config/boot.rb'

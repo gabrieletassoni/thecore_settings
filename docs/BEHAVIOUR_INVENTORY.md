@@ -2,7 +2,7 @@
 
 - **ATOM**: thecore_settings, release line 3 (3.4.0)
 - **Last full audit**: none
-- **Seams**: Settings DSL (not drafted) · Setting model (not drafted) · Secret settings (not drafted) · Defaults and dump (not drafted) · Engine hooks (not drafted) · RailsAdmin config (not drafted)
+- **Seams**: Settings DSL (not drafted) · Setting model (not drafted) · Secret settings (not drafted) · Defaults and dump (not drafted) · Engine hooks (not drafted)
 
 The functional description of this ATOM and its test backlog (thecore ADR 0013). Entries are
 drafted and confirmed seam by seam with the `behaviour-inventory` skill (thecore-skills plugin);
@@ -18,8 +18,8 @@ and the SPOT builders).
 
 | guard | seam | kind | action |
 | --- | --- | --- | --- |
-| `app/models/thecore_settings/setting.rb:80` `Object.const_defined?('RailsAdmin')` | RailsAdmin config | A | moves to thecore_ui_rails_admin with `lib/thecore_settings/rails_admin_config.rb` and `app/views/rails_admin/main/_setting_value.html.erb`, in its Phase A (thecore_ui_rails_admin#23), released as a pair |
-| `lib/thecore_settings/rails_admin_config.rb:4` `base.respond_to?(:rails_admin)` | RailsAdmin config | A | moves with the file above |
+| `app/models/thecore_settings/setting.rb:80` `Object.const_defined?('RailsAdmin')` | RailsAdmin config | A | moved in 3.5.0 to thecore_ui_rails_admin (its `ThecoreUiRailsAdminSettingsConcern` and `_setting_value.html.erb` partial, with entries SET-007 and SET-008 and their tests), thecore_ui_rails_admin#23, released as a pair: thecore_ui_rails_admin 3.10.0 requires thecore_settings >= 3.5.0 |
+| `lib/thecore_settings/rails_admin_config.rb:4` `base.respond_to?(:rails_admin)` | RailsAdmin config | A | moved with the file above |
 | `rails_admin_config.rb` `!defined?(Shrine)`, `Settings.file_uploads_supported` (file/image list rendering and upload field) | RailsAdmin config | D | deleted in 3.3.0 with the file and image kinds |
 | Mongoid (`ThecoreSettings::Mongoid`, `orm`, `mongoid?`, `active_record?`, Mongoid branches in `migrate!`, `Namespaced`, `Settings.table_exists?`, `Validation`, `ShrineUploader`) | Setting model | D | deleted |
 | Paperclip / CarrierWave (`Uploads`, `CarrierWaveUploader`, the create migration's `file` column) | File uploads | D | deleted |
