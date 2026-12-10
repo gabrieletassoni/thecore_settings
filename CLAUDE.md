@@ -15,7 +15,6 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 | `app/models/thecore_settings/setting.rb` | `ThecoreSettings::Setting`, one row per `(ns, key)` with a typed `raw` value |
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
 | `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, color, url, …; no file, image or address since 3.3.0, no phone or phones since 3.4.0), parsing and validation |
-| `lib/thecore_settings/rails_admin_config.rb`, `app/views/rails_admin/main/_setting_value.html.erb` | RailsAdmin list/edit configuration (moves to thecore_ui_rails_admin in its Phase A, thecore ADR 0014 kind A) |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
 | `db/migrate/` | Creates the table; migrates data from `rails_admin_settings` |
 
@@ -28,7 +27,8 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 - **Secret settings are write-only** (3.1.0, host ADR 0046 point 10): a key matching
   `Setting::SECRET_KEY` (`password`, `*_password`, `private_key`, `*_secret`, `*_token`, `api_key`, ...)
   is read by code through `raw` as usual, but `serializable_hash` nulls `raw` (and drops `methods:`),
-  RailsAdmin masks it in list/show/export and edits it in an empty password field, and a blank save
+  RailsAdmin (whose Setting config lives in thecore_ui_rails_admin since 3.5.0, thecore ADR 0014
+  kind A) masks it in list/export and edits it in an empty password field, and a blank save
   keeps the stored value (`before_save`). Clearing one means destroying the row. Never add a
   serialization or view path that returns `raw` of a secret; encryption comes only on release/4.
 

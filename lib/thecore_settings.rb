@@ -14,7 +14,6 @@ module ThecoreSettings
   autoload :Processing,        "thecore_settings/processing"
   autoload :Validation,        "thecore_settings/validation"
   autoload :RequireHelpers,    "thecore_settings/require_helpers"
-  autoload :RailsAdminConfig,  "thecore_settings/rails_admin_config"
   autoload :HexColorValidator, "thecore_settings/hex_color_validator"
   autoload :Dumper,            "thecore_settings/dumper"
 

@@ -76,11 +76,5 @@ module ThecoreSettings
        end
      end
      # I18n.backend.store_translations(:ru, {admin: {scopes: {'thecore_settings/setting': t}}})
-
-    if Object.const_defined?('RailsAdmin')
-      include ThecoreSettings::RailsAdminConfig
-    else
-      puts "[thecore_settings] Rails Admin not detected -- put this gem after rails_admin in gemfile"
-    end
   end
 end
