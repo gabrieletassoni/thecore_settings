@@ -1,7 +1,7 @@
 # Behaviour inventory: thecore_settings
 
 - **ATOM**: thecore_settings, release line 3 (3.5.0)
-- **Last full audit**: none
+- **Last full audit**: 2026-12-11 (3.5.0)
 - **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Defaults and dump](#defaults-and-dump) · [Engine hooks](#engine-hooks)
 
 The functional description of this ATOM and its test backlog (thecore ADR 0013). Entries are
@@ -9,7 +9,7 @@ drafted and confirmed seam by seam with the `behaviour-inventory` skill (thecore
 only `confirmed` entries drive `/tdd`, and test names start with the entry id (prefix `SET-`).
 Inventory, tests and code change in the same commit.
 
-Full audit drafted 2026-12-11 on 3.5.0. Every value below was probed in the Dummy app on
+Full audit drafted and confirmed seam by seam with the maintainer on 2026-12-11, on 3.5.0. Every value below was probed in the Dummy app on
 PostgreSQL (Rails 8.1, json 3.2.0), unless an entry says read-only. SET-007 and SET-008 (RailsAdmin
 display of a secret) moved to thecore_ui_rails_admin's inventory in 3.5.0; their ids are not reused
 here. How hosts use this ATOM (release/3, 2026-12-11): they read and seed rows directly
@@ -377,22 +377,12 @@ the model without Rails (dead: `rails` is a dependency).
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-054 | host contract | proposed | |
-| SET-055 | data integrity | proposed | |
-| SET-056 | data integrity | proposed | |
-| SET-057 | host contract | proposed | |
-| SET-058 | host contract | proposed | |
-| SET-059 | data integrity | proposed | |
-
-**Open questions**
-
-1. **SET-057 API requests keep the memo.** Model_driven_api's controllers inherit from
-   `ActionController::API`, where the `after_action` is not installed. Today no API path reads
-   through the DSL. Options: keep (Base only) / also install it on `ActionController::API` / drop the
-   hook together with the DSL's memo (read the table each time).
-2. **SET-056 the `rails_admin_settings` migration.** Every release/3 host already ran it. Options:
-   keep (harmless on a new database) / drop it and its entry.
-3. **SET-059 `ThecoreSettings.migrate!`.** Nothing calls it. Options: keep / drop.
+| SET-054 | host contract | confirmed | |
+| SET-055 | data integrity | confirmed | |
+| SET-056 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
+| SET-057 | host contract | disputed: [#45](https://github.com/gabrieletassoni/thecore_settings/issues/45) | |
+| SET-058 | host contract | confirmed | |
+| SET-059 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
 
 **SET-054 The engine's migrations join the host's.** Given a host whose root path does not match the
 engine's root, when the app boots, then the engine's `db/migrate` is appended to the host's
@@ -405,15 +395,15 @@ default `true`), `kind` (string, not null, default `"string"`), `ns` (string, de
 (string, not null), `raw` (text), `label` (string) and timestamps, an index on `key` and a unique index
 on `(ns, key)`. The create migration is `if_not_exists`.
 
-**SET-056 Migrating from `rails_admin_settings`.** (read-only, not probed) Given a
+**SET-056 Migrating from `rails_admin_settings`.** *Today* (read-only, not probed): given a
 `rails_admin_settings` table, when the migration runs, then each old row is copied by
 `find_or_initialize_by` on its attributes except `id`, `created_at`, `updated_at`, and each row that
 fails validation prints its errors and is skipped. Without the table it prints "Table Does not Exists,
-nothing to do! Yay".
+nothing to do! Yay". *Intended* (maintainer, 2026-12-11): drop the migration: every release/3 host already ran it; the entry is deleted with the file ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
 
-**SET-057 Each Rails request starts fresh.** Given namespaces `d`, `c` and `m` memoized, when any
+**SET-057 Each Rails request starts fresh.** *Today*: given namespaces `d`, `c` and `m` memoized, when any
 `ActionController::Base` action finishes, then `Settings.unload!` runs (SET-016) and no namespace is
-memoized. An `ActionController::API` action does not: the memo (`m`) survives the request.
+memoized. An `ActionController::API` action does not: the memo (`m`) survives the request. *Intended* (maintainer, 2026-12-11): the same `after_action` is installed on `ActionController::API`, so every Rails request starts with no memoized namespace ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)).
 
 **SET-058 The model loads at boot and queries the table.** (read-only for the connection-error case)
 Given the app boots, when `ThecoreSettings.install_after_action` runs, then it loads the model, which
@@ -421,8 +411,8 @@ calls `Settings.table_exists?` and, when the table exists, reads the distinct na
 the `ns_*` scopes (SET-043); `ActiveRecord::NoDatabaseError` is treated as no table, and other
 connection errors are not rescued.
 
-**SET-059 `ThecoreSettings.migrate!`.** Given a row with `ns: nil`, when `ThecoreSettings.migrate!`
-runs, then its `ns` becomes `"main"`.
+**SET-059 `ThecoreSettings.migrate!`.** *Today*: given a row with `ns: nil`, when `ThecoreSettings.migrate!`
+runs, then its `ns` becomes `"main"`. *Intended* (maintainer, 2026-12-11): drop: nothing calls it; the entry is deleted with the code ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
 
 ## Optional integrations
 
