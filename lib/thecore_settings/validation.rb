@@ -36,17 +36,22 @@ module ThecoreSettings
         end
       end
 
+      # url is stored with its scheme, domain as its host; an unparseable value is invalid (SET-037).
       def add_url_validator(base)
-        base.before_validation if: :url_kind? do
+        base.before_validation if: -> { url_kind? || domain_kind? } do
+          @unparseable_uri = false
+          next if raw.blank?
+
           require_addressable do
-            self.raw = Addressable::URI.heuristic_parse(self.raw) unless self.raw.blank?
+            uri = Addressable::URI.heuristic_parse(raw)
+            self.raw = url_kind? ? uri.to_s : uri.host
+          rescue Addressable::URI::InvalidURIError
+            @unparseable_uri = true
           end
         end
 
-        base.before_validation if: :domain_kind? do
-          require_addressable do
-            self.raw = Addressable::URI.heuristic_parse(self.raw).host unless self.raw.blank?
-          end
+        base.validate if: -> { (url_kind? || domain_kind?) && @unparseable_uri } do
+          errors.add(:raw, :invalid)
         end
       end
 
