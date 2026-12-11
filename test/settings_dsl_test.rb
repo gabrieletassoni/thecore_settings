@@ -50,6 +50,41 @@ class SettingsDslTest < ActiveSupport::TestCase
     assert_equal 'v', ThecoreSettings::Setting.find_by!(ns: 'd', key: 'sq').raw
   end
 
+  test 'SET-013 reading a missing key returns an empty string and writes nothing' do
+    assert_equal '', Settings.ns(:d).nokey
+
+    assert_not ThecoreSettings::Setting.exists?(ns: 'd', key: 'nokey')
+  end
+
+  test 'SET-013 reading a missing key with a default returns it processed by its kind and writes nothing' do
+    assert_equal 5, Settings.ns(:d).timeout(kind: 'integer', default: '5')
+    assert_equal 30, Settings.ns(:d).get(:retry, kind: 'integer', default: '30').value
+
+    assert_not ThecoreSettings::Setting.exists?(ns: 'd')
+  end
+
+  test 'SET-013 a stored value wins over the default' do
+    Settings.ns(:d).set(:timeout, '5', kind: 'integer')
+
+    assert_equal 5, Settings.ns(:d).timeout(kind: 'integer', default: '9')
+  end
+
+  test 'SET-014 the enabled flag of a missing key is true and writes nothing' do
+    assert Settings.ns(:d).flag_enabled?
+    assert Settings.ns(:d).enabled?(:flag)
+
+    assert_not ThecoreSettings::Setting.exists?(ns: 'd', key: 'flag')
+  end
+
+  test 'SET-014 setting the enabled flag saves it and disables the value' do
+    assert_equal false, (Settings.ns(:d).flag_enabled = false)
+
+    assert_equal false, ThecoreSettings::Setting.find_by!(ns: 'd', key: 'flag').enabled
+    assert_equal false, Settings.ns(:d).flag_enabled?
+    assert_equal false, Settings.ns(:d).enabled?(:flag)
+    assert_equal '', Settings.ns(:d).flag
+  end
+
   test 'SET-015 the DSL memoizes a namespace until Settings.unload!' do
     Settings.ns(:cache).value_name = 'old'
     ThecoreSettings::Setting.find_by!(ns: 'cache', key: 'value_name').update!(raw: 'new')

@@ -2,11 +2,6 @@ require "test_helper"
 
 # The Settings.ns(...) DSL every Thecore app reads its runtime configuration through.
 class SettingsTest < ActiveSupport::TestCase
-  test "reading a missing key creates it with the given default" do
-    assert_equal 30, Settings.ns(:jobs).get(:timeout, kind: "integer", default: "30").value
-    assert ThecoreSettings::Setting.exists?(ns: "jobs", key: "timeout", kind: "integer")
-  end
-
   test "integer, float, boolean and yaml values come back typed" do
     ns = Settings.ns(:typed)
     ns.set(:retries, "3", kind: "integer")

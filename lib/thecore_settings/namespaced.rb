@@ -41,16 +41,14 @@ module ThecoreSettings
       end
     end
 
-    # returns setting object
+    # returns setting object; for a missing key an unsaved one holding the default: a read writes
+    # nothing (SET-013)
     def get(key, options = {})
       load!
       key = key.to_s
       mutex.synchronize do
-        @locked = true
-        v = @settings[key]
-        v = set(key, options[:default], options) if v.nil?
-        @locked = false
-        v
+        @settings[key] || ::ThecoreSettings::Setting.new(ns: @name, key: key, kind: options[:kind] || 'string',
+                                                         raw: options[:default])
       end
     end
 
@@ -119,6 +117,7 @@ module ThecoreSettings
         v = get(key)
         v.enabled = args.first
         v.save!
+        mutex.synchronize { @settings[key] = v }
         v.enabled
       elsif key.end_with?('=')
         key = key[0..-2]
