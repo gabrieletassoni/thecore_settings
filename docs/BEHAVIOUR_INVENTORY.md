@@ -138,26 +138,26 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-026 | host contract | confirmed | existing, not id-named: `test/setting_kinds_test.rb` |
+| SET-026 | host contract | confirmed | `test/setting_model_test.rb` |
 | SET-027 | data integrity | disputed: [#35](https://github.com/gabrieletassoni/thecore_settings/issues/35) | |
-| SET-028 | data integrity | confirmed | |
-| SET-029 | data integrity | confirmed | existing, not id-named: `test/setting_kinds_test.rb`, `test/settings_test.rb` |
-| SET-030 | data integrity | confirmed |  |
+| SET-028 | data integrity | confirmed | `test/setting_model_test.rb` |
+| SET-029 | data integrity | confirmed | `test/setting_model_test.rb` |
+| SET-030 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-031 | data integrity | disputed: [#36](https://github.com/gabrieletassoni/thecore_settings/issues/36) | existing, not id-named: `test/settings_test.rb` |
 | SET-032 | data integrity | disputed: [#37](https://github.com/gabrieletassoni/thecore_settings/issues/37) | existing, not id-named: `test/settings_test.rb` |
 | SET-033 | data integrity | disputed: [#38](https://github.com/gabrieletassoni/thecore_settings/issues/38) | existing, not id-named: `test/settings_test.rb` |
-| SET-034 | security | confirmed |  |
-| SET-035 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-034 | security | confirmed | `test/setting_model_test.rb` |
+| SET-035 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-036 | data integrity | disputed: [#39](https://github.com/gabrieletassoni/thecore_settings/issues/39) | |
 | SET-037 | data integrity | disputed: [#40](https://github.com/gabrieletassoni/thecore_settings/issues/40) | |
 | SET-038 | other | confirmed |  |
-| SET-039 | security | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-039 | security | confirmed | `test/setting_model_test.rb` |
 | SET-040 | security | disputed: [#41](https://github.com/gabrieletassoni/thecore_settings/issues/41) | |
-| SET-041 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-041 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-042 | other | confirmed | |
 | SET-043 | other | confirmed | |
-| SET-044 | host contract | confirmed | |
-| SET-045 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-044 | host contract | confirmed | `test/setting_model_test.rb` |
+| SET-045 | host contract | confirmed | `test/setting_model_test.rb` |
 | SET-046 | other | confirmed | |
 
 **SET-026 Kinds.** Given the gem loaded, when `ThecoreSettings.kinds` is called, then it returns
