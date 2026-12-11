@@ -4,6 +4,7 @@
 # code went (thecore_settings#25 follow-up), and to the CI measure of 3.4.0 (65.12% / 48.40%) when
 # the russian_phone code went (thecore_settings#24), and to the CI measure of a92af0a (69.77% / 51.70%)
 # when the Secret settings seam landed (SET-002..SET-010, thecore_settings#28), and to the CI measure
-# of b5572b4 (73.08% / 52.38%) when the Settings DSL seam landed (SET-011..SET-025, thecore_settings#34).
-line: 73.0
-branch: 52.3
+# of b5572b4 (73.08% / 52.38%) when the Settings DSL seam landed (SET-011..SET-025, thecore_settings#34),
+# and to the CI measure of dd87e72 (80.12% / 66.66%) when the Setting model seam landed (thecore_settings#43).
+line: 80.1
+branch: 66.6
