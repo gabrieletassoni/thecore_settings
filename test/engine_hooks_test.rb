@@ -27,6 +27,26 @@ class EngineHooksTest < ActiveSupport::TestCase
     assert_equal [File.expand_path('dummy/db/migrate', __dir__)], Rails.application.config.paths['db/migrate'].expanded
   end
 
+  def run_action(base)
+    Class.new(base) { def index = head(:ok) }.action(:index).call(Rack::MockRequest.env_for('/'))
+  end
+
+  test 'SET-057 an ActionController::Base request ends with no memoized namespace' do
+    %i[d c m].each { |name| Settings.ns(name).load! }
+
+    run_action(ActionController::Base)
+
+    assert_empty Settings.namespaces
+  end
+
+  test 'SET-057 an ActionController::API request ends with no memoized namespace' do
+    Settings.ns(:m).load!
+
+    run_action(ActionController::API)
+
+    assert_empty Settings.namespaces
+  end
+
   # [name, type, null allowed, default]
   COLUMNS = [
     ['id', :integer, false, nil], ['enabled', :boolean, true, 'true'], ['kind', :string, false, 'string'],
