@@ -1,3 +1,9 @@
+## 3.7.2 (2026-12-11)
+
+- A DSL write (`set`, `[]=`, setters) always looks the row up in the database (SET-061, host
+  Odoo 7139): it went through the memoized row, so a row deleted since (another process, a
+  rolled-back transaction, `Thecore::Seed.delete_setting`) made the write a silent no-op.
+
 ## 3.7.1 (2026-12-11)
 
 - Every controller request starts with no memoized namespace, also after a request a
