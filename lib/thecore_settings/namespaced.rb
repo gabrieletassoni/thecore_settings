@@ -145,14 +145,9 @@ module ThecoreSettings
       if @settings[key].nil?
         v = ::ThecoreSettings::Setting.create(options.merge(key: key))
         if !v.persisted?
-          if v.errors[:key].any?
-            v = ::ThecoreSettings::Setting.where(key: key).first
-            if v.nil?
-              ::Kernel.raise ::ThecoreSettings::PersistenceException, 'Fatal: error in key and not in DB'
-            end
-          else
-            ::Kernel.raise ::ThecoreSettings::PersistenceException, v.errors.full_messages.join(',')
-          end
+          invalid = v
+          v = ::ThecoreSettings::Setting.where(key: key).first if invalid.errors[:key].any?
+          ::Kernel.raise ::ActiveRecord::RecordInvalid, invalid if v.equal?(invalid) || v.nil?
         end
         @settings[key] = v
       else

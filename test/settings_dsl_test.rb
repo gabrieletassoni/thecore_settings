@@ -60,6 +60,34 @@ class SettingsDslTest < ActiveSupport::TestCase
     assert_equal 'new', Settings.ns(:cache).value_name
   end
 
+  test 'SET-022 an invalid value on create raises RecordInvalid, a StandardError, and stores nothing' do
+    error = begin
+      Settings.ns(:bad).set(:count, 'abc', kind: 'integer')
+      nil
+    rescue StandardError => e
+      e
+    end
+
+    assert_instance_of ActiveRecord::RecordInvalid, error
+    assert_equal 'Validation failed: Value is not a number', error.message
+    assert_raises(ActiveRecord::RecordInvalid) { Settings.ns(:bad).set(:to, 'not an email', kind: 'email') }
+    assert_not ThecoreSettings::Setting.exists?(ns: 'bad')
+  end
+
+  test 'SET-022 an invalid value on update raises RecordInvalid and keeps the stored value' do
+    Settings.ns(:bad).set(:count, '5', kind: 'integer')
+
+    error = assert_raises(ActiveRecord::RecordInvalid) { Settings.ns(:bad).set(:count, 'abc') }
+
+    assert_equal 'Validation failed: Value is not a number', error.message
+    assert_equal '5', ThecoreSettings::Setting.find_by!(ns: 'bad', key: 'count').raw
+  end
+
+  test 'SET-022 an unknown option raises UnknownAttributeError' do
+    assert_raises(ActiveModel::UnknownAttributeError) { Settings.ns(:bad).set(:opt, 'v', foo: 1) }
+    assert_raises(ActiveModel::UnknownAttributeError) { Settings.ns(:bad).set(:opt, 'v', type: 'string') }
+  end
+
   test 'SET-025 destroy! deletes one key of one namespace' do
     Settings.ns(:s).ow = 'a'
     Settings.ns(:s).keep = 'b'
