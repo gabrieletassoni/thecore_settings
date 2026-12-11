@@ -38,8 +38,8 @@ on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/2
 | --- | --- | --- | --- |
 | SET-011 | host contract | confirmed | `test/settings_dsl_test.rb` |
 | SET-012 | data integrity | confirmed | `test/settings_dsl_test.rb` |
-| SET-013 | data integrity | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | existing, not id-named: `test/settings_test.rb` |
-| SET-014 | other | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | |
+| SET-013 | data integrity | confirmed | `test/settings_dsl_test.rb` |
+| SET-014 | other | confirmed | `test/settings_dsl_test.rb` |
 | SET-015 | host contract | confirmed | `test/settings_dsl_test.rb` |
 | SET-021 | other | confirmed |  |
 | SET-022 | data integrity | confirmed | `test/settings_dsl_test.rb` |
@@ -58,15 +58,20 @@ independent values (`"red"`, `"blue"`).
 `kind: "integer"`; a later `Settings.ns(:d).num = "8"` keeps `kind: "integer"`. `Settings.ns(:d)[:sq]
 = "v"` stores `"v"`; `Settings.ns(:d)[:sq]` returns the `ThecoreSettings::Setting` row.
 
-**SET-013 Reading a missing key creates it.** *Today*: given no row `d/nokey`, when `Settings.ns(:d).nokey` is
-read, then it returns `""` and a row `kind: "string", raw: "", enabled: true` now exists.
-`Settings.ns(:d).timeout(kind: "integer", default: "5")` returns `5` and creates an `integer` row;
-once it exists, `timeout(kind: "integer", default: "9")` still returns `5`. *Intended* (maintainer, 2026-12-11): a read of a missing key writes nothing and returns `""`, or the `default:` processed by the `kind:` (`5`) ([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)).
+**SET-013 Reading a missing key writes nothing.** Given no row `d/nokey`, when `Settings.ns(:d).nokey`
+is read, then it returns `""` and no row is created. `Settings.ns(:d).timeout(kind: "integer",
+default: "5")` returns `5` and `get(:retry, kind: "integer", default: "30").value` returns `30`, still
+writing nothing (`get` returns an unsaved row); once `d/timeout` is stored as `5`, `timeout(kind:
+"integer", default: "9")` returns `5`. Rows are written only by setters, `set` and `[]=`. Fixed in
+3.7.0 ([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)): before it, every read
+of a missing key inserted it.
 
-**SET-014 The enabled flag through the DSL.** *Today*: given no row `d/flag`, when `Settings.ns(:d).flag_enabled?`
-is read, then it returns `true` and creates the row; `Settings.ns(:d).flag_enabled = false` saves
-`enabled: false` and returns `false`; then `flag_enabled?` and `enabled?(:flag)` return `false` and
-`Settings.ns(:d).flag` returns `""`. *Intended* (maintainer, 2026-12-11): a missing key reads `true` without inserting a row; the rest as today ([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)).
+**SET-014 The enabled flag through the DSL.** Given no row `d/flag`, when `Settings.ns(:d).flag_enabled?`
+or `enabled?(:flag)` is read, then it returns `true` and creates no row. `Settings.ns(:d).flag_enabled =
+false` saves the row with `enabled: false` and returns `false`; then `flag_enabled?` and
+`enabled?(:flag)` return `false` and `Settings.ns(:d).flag` returns `""`. Fixed in 3.7.0
+([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)): before it, reading the flag
+of a missing key inserted the row.
 
 **SET-015 The DSL memoizes a namespace.** Given `cache/value_name = "old"` read through the DSL, when
 the row is updated to `"new"` directly, then `Settings.ns(:cache).value_name` still returns `"old"`
