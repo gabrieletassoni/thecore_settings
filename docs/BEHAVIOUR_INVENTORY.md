@@ -33,49 +33,21 @@ fallback:)`, `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-011 | host contract | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-012 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-013 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-014 | other | proposed | |
-| SET-015 | host contract | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-016 | host contract | proposed | |
-| SET-017 | other | proposed | |
-| SET-018 | other | proposed | |
-| SET-019 | data integrity | proposed | |
-| SET-020 | other | proposed | |
-| SET-021 | other | proposed |  |
-| SET-022 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-023 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-024 | data integrity | proposed | |
-| SET-025 | data integrity | proposed |  |
-
-**Open questions**
-
-1. **Scope of the DSL** (SET-013..SET-025). Hosts only read four keys through it, and only from
-   views. Options: (a) keep the whole DSL as it is; (b) keep reading (`Settings.ns(...).key`, `get`,
-   `unload!`) and drop the unused write helpers (`save_default`, `create_setting`, fallback,
-   `ns_fallback`, `ns_default=`); (c) keep it all but fix the bugs listed below.
-2. **SET-013 a read creates the row.** Reading a missing key inserts an empty `string` row.
-   Options: keep / change: a read of a missing key returns `""` (or the given `default:`) and writes
-   nothing.
-3. **SET-016 `unload!` resets `ns_default` and `ns_fallback`.** It runs after every
-   `ActionController::Base` action (SET-061), so a host that set either one at boot loses it after
-   the first request. Options: keep / change: `unload!` clears only the memo / drop both accessors.
-4. **SET-018 a fallback to the same namespace given as a Symbol deadlocks.** Options: fix (compare
-   names as strings) / drop fallback (unused).
-5. **SET-019 `save_default` overwrites `false` and disabled settings.** Options: keep / change:
-   overwrite only when `raw` is blank / drop `save_default` (unused).
-6. **SET-020 `create_setting` ignores its value.** Options: fix (store the value as a default) /
-   drop (unused).
-7. **SET-022 errors.** `PersistenceException` inherits from `Exception`, so `rescue => e` misses
-   it, and an invalid update raises `ActiveRecord::RecordInvalid` instead. Options: keep / change:
-   `PersistenceException < StandardError` and the same exception on create and update / change: always
-   `ActiveRecord::RecordInvalid`.
-8. **SET-023 a Hash with `kind: "yaml"` is refused.** `to_yaml` runs only for the old `type:`
-   option, which then fails as an unknown attribute. Options: keep / change: a non-String value with
-   `kind: "yaml"` is stored as its `to_yaml`.
-9. **SET-024 a create conflict picks a row of another namespace.** Options: fix (look up the row by
-   `ns` and `key`, then write the value) / keep (rare race).
+| SET-011 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-012 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-013 | data integrity | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | existing, not id-named: `test/settings_test.rb` |
+| SET-014 | other | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | |
+| SET-015 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-016 | host contract | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
+| SET-017 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
+| SET-018 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
+| SET-019 | data integrity | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
+| SET-020 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
+| SET-021 | other | confirmed |  |
+| SET-022 | data integrity | disputed: [#31](https://github.com/gabrieletassoni/thecore_settings/issues/31) | existing, not id-named: `test/settings_test.rb` |
+| SET-023 | data integrity | disputed: [#32](https://github.com/gabrieletassoni/thecore_settings/issues/32) | existing, not id-named: `test/settings_test.rb` |
+| SET-024 | data integrity | disputed: [#33](https://github.com/gabrieletassoni/thecore_settings/issues/33) | |
+| SET-025 | data integrity | confirmed |  |
 
 **SET-011 Namespace names.** Given no namespace option, when `Settings.ns(nil)`, `Settings.ns(:main)`
 or `Settings.ns("main")` is called, then the namespace name is `"main"`; `Settings.title = "Hello"`
@@ -88,64 +60,64 @@ independent values (`"red"`, `"blue"`).
 `kind: "integer"`; a later `Settings.ns(:d).num = "8"` keeps `kind: "integer"`. `Settings.ns(:d)[:sq]
 = "v"` stores `"v"`; `Settings.ns(:d)[:sq]` returns the `ThecoreSettings::Setting` row.
 
-**SET-013 Reading a missing key creates it.** Given no row `d/nokey`, when `Settings.ns(:d).nokey` is
+**SET-013 Reading a missing key creates it.** *Today*: given no row `d/nokey`, when `Settings.ns(:d).nokey` is
 read, then it returns `""` and a row `kind: "string", raw: "", enabled: true` now exists.
 `Settings.ns(:d).timeout(kind: "integer", default: "5")` returns `5` and creates an `integer` row;
-once it exists, `timeout(kind: "integer", default: "9")` still returns `5`.
+once it exists, `timeout(kind: "integer", default: "9")` still returns `5`. *Intended* (maintainer, 2026-12-11): a read of a missing key writes nothing and returns `""`, or the `default:` processed by the `kind:` (`5`) ([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)).
 
-**SET-014 The enabled flag through the DSL.** Given no row `d/flag`, when `Settings.ns(:d).flag_enabled?`
+**SET-014 The enabled flag through the DSL.** *Today*: given no row `d/flag`, when `Settings.ns(:d).flag_enabled?`
 is read, then it returns `true` and creates the row; `Settings.ns(:d).flag_enabled = false` saves
 `enabled: false` and returns `false`; then `flag_enabled?` and `enabled?(:flag)` return `false` and
-`Settings.ns(:d).flag` returns `""`.
+`Settings.ns(:d).flag` returns `""`. *Intended* (maintainer, 2026-12-11): a missing key reads `true` without inserting a row; the rest as today ([#30](https://github.com/gabrieletassoni/thecore_settings/issues/30)).
 
 **SET-015 The DSL memoizes a namespace.** Given `cache/value_name = "old"` read through the DSL, when
 the row is updated to `"new"` directly, then `Settings.ns(:cache).value_name` still returns `"old"`
 until `Settings.unload!`, and `"new"` after it.
 
-**SET-016 `Settings.unload!` resets the configuration.** Given `Settings.ns_default = "zz"` and
+**SET-016 `Settings.unload!` resets the configuration.** *Today*: given `Settings.ns_default = "zz"` and
 `Settings.ns_fallback = "main"`, when `Settings.unload!` runs, then every memoized namespace is
 dropped, `ns_default` is `"main"` and `ns_fallback` is `nil`. Before it, `Settings.ns(nil).name` is
-`"zz"`.
+`"zz"`. *Intended* (maintainer, 2026-12-11): `ns_default=` and `ns_fallback` are dropped (the default namespace is always `"main"`), so `unload!` only drops the memoized namespaces ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
-**SET-017 Fallback namespace.** Given `main/fb = "from-main"` and no `a/fb`, when
+**SET-017 Fallback namespace.** *Today*: given `main/fb = "from-main"` and no `a/fb`, when
 `Settings.ns(:a, fallback: :main).fb` is read, then it returns `"from-main"` and creates no `a/fb`
 row; a key in neither namespace is created in `a`, not in `main`. `Settings.ns_fallback = "main"`
-gives every namespace the same fallback.
+gives every namespace the same fallback. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
-**SET-018 Fallback to itself deadlocks.** Given no `a/selfk`, when `Settings.ns(:a, fallback:
+**SET-018 Fallback to itself deadlocks.** *Today*: given no `a/selfk`, when `Settings.ns(:a, fallback:
 :a).selfk` is read, then it raises `ThreadError` ("deadlock; recursive locking"), because the
-Symbol `:a` does not equal the name `"a"`.
+Symbol `:a` does not equal the name `"a"`. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
-**SET-019 `save_default`.** Given `s/sd` absent, when `Settings.save_default(:sd, "def", ns: "s")`
+**SET-019 `save_default`.** *Today*: given `s/sd` absent, when `Settings.save_default(:sd, "def", ns: "s")`
 runs, then `raw` is `"def"`. With `raw: "def"` stored, a later `save_default(:sd, "other")` keeps
 `"def"`; with `raw: ""` it writes `"other"`. A stored boolean `"false"` is overwritten by `"true"`
 (its value `false` counts as blank), and a disabled row's `raw` is replaced and `enabled: true` is
 saved. `label:` is updated on an existing row (`raw` kept). A `kind: "integer"` default on an
-existing `"abc"` raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a number").
+existing `"abc"` raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a number"). *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
-**SET-020 `create_setting` ignores its value.** Given no `s/cs`, when `Settings.create_setting(:cs,
-"VAL", ns: "s")` runs, then the row is created with `raw: ""`.
+**SET-020 `create_setting` ignores its value.** *Today*: given no `s/cs`, when `Settings.create_setting(:cs,
+"VAL", ns: "s")` runs, then the row is created with `raw: ""`. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
 **SET-021 `Settings.get` / `Settings.set` with `ns:`.** Given `Settings.set(:gk, "gv", ns: "gns")`,
 when `Settings.get(:gk, ns: "gns")` is called, then it returns the row with `raw: "gv"`;
 `Settings.set` returns the `ThecoreSettings::Setting`.
 
-**SET-022 Invalid values.** Given no `bad/count`, when `Settings.ns(:bad).set(:count, "abc", kind:
+**SET-022 Invalid values.** *Today*: given no `bad/count`, when `Settings.ns(:bad).set(:count, "abc", kind:
 "integer")` runs, then it raises `ThecoreSettings::PersistenceException` ("Value is not a number")
 and stores nothing; an invalid email raises the same exception. On an existing valid `integer` row,
 setting `"abc"` raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a number").
 An unknown option (`foo: 1`, or `type:` on a namespace's `set`) raises
-`ActiveModel::UnknownAttributeError`. `PersistenceException` is not a `StandardError`.
+`ActiveModel::UnknownAttributeError`. `PersistenceException` is not a `StandardError`. *Intended* (maintainer, 2026-12-11): create and update both raise `ActiveRecord::RecordInvalid`; `ThecoreSettings::PersistenceException` is removed ([#31](https://github.com/gabrieletassoni/thecore_settings/issues/31)).
 
-**SET-023 YAML values through the DSL.** Given `kind: "yaml"`, when `set(:ya, ["a", "b"], kind:
+**SET-023 YAML values through the DSL.** *Today*: given `kind: "yaml"`, when `set(:ya, ["a", "b"], kind:
 "yaml")` runs, then `raw` is `["a", "b"]` (Ruby `inspect`) and the value reads back `["a", "b"]`;
 `set(:yh, {"a" => 1}, kind: "yaml")` and `Settings.set(:ty2, {"a" => 1}, ns: "s", type: "yaml")`
-raise `PersistenceException` ("Value Incorrect YAML").
+raise `PersistenceException` ("Value Incorrect YAML"). *Intended* (maintainer, 2026-12-11): a non-String value with `kind: "yaml"` is stored as its `to_yaml` and reads back equal (`{"a" => 1}`); the `type:` branch goes ([#32](https://github.com/gabrieletassoni/thecore_settings/issues/32)).
 
-**SET-024 A create conflict picks another namespace.** Given namespace `c` already loaded, then rows
+**SET-024 A create conflict picks another namespace.** *Today*: given namespace `c` already loaded, then rows
 `other/dup = "OTHER"` and `c/dup = "MINE"` created outside the DSL, when `Settings.ns(:c).set(:dup,
 "NEW")` runs, then it returns the `other/dup` row unchanged, `c/dup` stays `"MINE"`, and a second
-`set(:dup, "NEWER")` raises `ActiveRecord::RecordInvalid` ("Key has already been taken").
+`set(:dup, "NEWER")` raises `ActiveRecord::RecordInvalid` ("Key has already been taken"). *Intended* (maintainer, 2026-12-11): the row is looked up by `ns` and `key` and the value written to it: `c/dup` becomes `"NEW"`, then `"NEWER"`, and `other/dup` is untouched ([#33](https://github.com/gabrieletassoni/thecore_settings/issues/33)).
 
 **SET-025 Deleting.** Given rows in namespace `s`, when `Settings.ns(:s).destroy!(:ow)` runs, then
 that row is gone; `Settings.ns(:s).destroy_all!` deletes every row of `s`; `Settings.destroy_all!`
