@@ -1,4 +1,5 @@
 require "test_helper"
+require "pp"
 
 # Secret settings (host ADR 0046 point 10, host Odoo #6084): a setting whose key names a secret is
 # write-only. Its value is still read by the code that needs it (SMTP, SQL Server, SMB, Web Push),
@@ -119,5 +120,20 @@ class SecretSettingsTest < ActiveSupport::TestCase
 
     assert_equal "42", token.reload.raw
     assert_equal "true", api_key.reload.raw
+  end
+
+  test "SET-048 inspect of a secret row filters its value" do
+    secret = ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
+
+    [secret.inspect, secret.full_inspect, secret.pretty_inspect].each do |output|
+      assert_not_includes output, "s3cret"
+      assert_includes output, "raw: [FILTERED]"
+    end
+  end
+
+  test "SET-048 inspect of a non-secret row shows its value" do
+    plain = ThecoreSettings::Setting.create!(ns: "smtp", key: "host", raw: "mail.example.com")
+
+    assert_includes plain.inspect, 'raw: "mail.example.com"'
   end
 end

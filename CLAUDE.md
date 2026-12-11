@@ -28,6 +28,7 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
   `Setting::SECRET_KEY` (`password`, `*_password`, `*_secret`, `*_token`, every `*_key` but
   `public_key` / `*_public_key`, ...; SET-001)
   is read by code through `raw` as usual, but `serializable_hash` nulls `raw` (and drops `methods:`),
+  `inspect` shows it as `[FILTERED]` (SET-048),
   RailsAdmin (whose Setting config lives in thecore_ui_rails_admin since 3.5.0, thecore ADR 0014
   kind A) masks it in list/export and edits it in an empty password field, and a blank save
   keeps the stored value (`before_save`). Clearing one means destroying the row. Never add a
