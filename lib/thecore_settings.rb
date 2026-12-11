@@ -14,35 +14,8 @@ module ThecoreSettings
   autoload :Validation,        "thecore_settings/validation"
   autoload :RequireHelpers,    "thecore_settings/require_helpers"
   autoload :HexColorValidator, "thecore_settings/hex_color_validator"
-  autoload :Dumper,            "thecore_settings/dumper"
 
   class << self
-    def apply_defaults!(file, verbose = false)
-      if File.file?(file)
-        puts "[settings] Loading from #{file}" if verbose
-        if defined?(Psych) && Psych.respond_to?(:safe_load)
-          yaml = Psych.safe_load(File.read(file))
-        else
-          yaml = YAML.load(File.read(file), safe: true)
-        end
-        yaml.each_pair do |namespace, vals|
-          process_defaults(namespace, vals, verbose)
-        end
-      end
-    end
-
-    def process_defaults(namespace, vals, verbose = false)
-      vals.symbolize_keys!
-      n = Settings.ns(namespace)
-      vals.each_pair do |key, val|
-        val.symbolize_keys!
-        value = val.delete(:value)
-        puts "#{key} - default '#{value}' current '#{Settings.get(key).raw}'" if verbose
-        n.set(key, value, val.merge(overwrite: false))
-      end
-      n.unload!
-    end
-
     def migrate!
       if Settings.table_exists?
         ThecoreSettings::Setting.where("ns IS NULL").update_all(ns: 'main')

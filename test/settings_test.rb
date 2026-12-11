@@ -28,16 +28,4 @@ class SettingsTest < ActiveSupport::TestCase
 
     assert_not ThecoreSettings::Setting.exists?(ns: "bad")
   end
-
-  test "apply_defaults! loads a YAML file without overwriting values already set" do
-    Settings.ns(:main).set(:site_name, "Customised")
-    Settings.unload!
-
-    Settings.apply_defaults!(file_fixture("defaults.yml").to_s)
-    Settings.unload!
-
-    assert_equal "Customised", Settings.site_name
-    assert_equal 25, Settings.page_size
-    assert_equal "noreply@example.com", Settings.ns(:mail).from_address
-  end
 end

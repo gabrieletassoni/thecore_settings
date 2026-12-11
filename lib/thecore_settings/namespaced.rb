@@ -143,7 +143,6 @@ module ThecoreSettings
       options[:ns] = @name
 
       if @settings[key].nil?
-        options.delete(:overwrite)
         v = ::ThecoreSettings::Setting.create(options.merge(key: key))
         if !v.persisted?
           if v.errors[:key].any?
@@ -157,16 +156,9 @@ module ThecoreSettings
         end
         @settings[key] = v
       else
-        opts = options.dup
-        if options[:overwrite] == false && !@settings[key].value.blank?
-          opts.delete(:raw)
-          opts.delete(:value)
-          opts.delete(:enabled)
-        end
-        opts.delete(:overwrite)
         # Pre Rails 6.1 vs Post Rails 6.1
         # In Rails 6.1 update_attributes has been deprecated
-        @settings[key].respond_to?('update_attributes!') ? @settings[key].update_attributes!(opts) : @settings[key].update!(opts)
+        @settings[key].respond_to?('update_attributes!') ? @settings[key].update_attributes!(options) : @settings[key].update!(options)
       end
       @settings[key]
     end

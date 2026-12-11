@@ -10,10 +10,6 @@ module ThecoreSettings
       end
     end
 
-    rake_tasks do
-      require File.expand_path('../tasks', __FILE__)
-    end
-    
     initializer 'ThecoreSettings.install_after_action' do |app|
       require File.dirname(__FILE__) + '/../../app/models/thecore_settings/setting.rb'
 

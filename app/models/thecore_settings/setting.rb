@@ -62,13 +62,6 @@ module ThecoreSettings
       self.raw = raw_in_database if raw.blank? && raw_in_database.present?
     end
 
-    def as_yaml(options = {})
-      v = {type: type, enabled: enabled, label: label}
-      v[:value] = raw
-      v.stringify_keys!
-      v
-    end
-
     # t = {_all: 'Все'}
     if ::Settings.table_exists?
       ::ThecoreSettings::Setting.pluck(:ns).uniq.each do |c|

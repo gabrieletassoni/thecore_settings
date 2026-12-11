@@ -2,7 +2,7 @@
 
 - **ATOM**: thecore_settings, release line 3 (3.5.0)
 - **Last full audit**: 2026-12-11 (3.5.0)
-- **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Defaults and dump](#defaults-and-dump) · [Engine hooks](#engine-hooks)
+- **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Engine hooks](#engine-hooks)
 
 The functional description of this ATOM and its test backlog (thecore ADR 0013). Entries are
 drafted and confirmed seam by seam with the `behaviour-inventory` skill (thecore-skills plugin);
@@ -12,7 +12,9 @@ Inventory, tests and code change in the same commit.
 Full audit drafted and confirmed seam by seam with the maintainer on 2026-12-11, on 3.5.0. Every value below was probed in the Dummy app on
 PostgreSQL (Rails 8.1, json 3.2.0), unless an entry says read-only. SET-007 and SET-008 (RailsAdmin
 display of a secret) moved to thecore_ui_rails_admin's inventory in 3.5.0; their ids are not reused
-here. How hosts use this ATOM (release/3, 2026-12-11): they read and seed rows directly
+here. The Defaults and dump seam (`apply_defaults!`, `ThecoreSettings::Dumper`, `Setting#as_yaml`, the
+`settings:*` rake tasks; SET-009, SET-049..SET-053) was removed in 3.6.0
+([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)); its ids are not reused. How hosts use this ATOM (release/3, 2026-12-11): they read and seed rows directly
 (`ThecoreSettings::Setting.where` / `find_by` / `create!` / `find_or_initialize_by`). The DSL is read
 only for `Settings.app_name`, `models_in_dashboard` and `datawedge_*` keys, in thecore_ui_commons and
 thecore_ui_rails_admin views. No host or ATOM called `apply_defaults!`, `save_default`,
@@ -293,58 +295,10 @@ whatever its kind: `"42"` and `"true"` stay ([#26](https://github.com/gabrieleta
 `[]`. *Intended* (maintainer, 2026-12-11): `inspect` of a secret row shows `raw: [FILTERED]`;
 non-secret rows are unchanged ([#27](https://github.com/gabrieletassoni/thecore_settings/issues/27)).
 
-## Defaults and dump
-
-Bulk load and export of settings: `ThecoreSettings.apply_defaults!` / `process_defaults`
-(`lib/thecore_settings.rb`, also as `Settings.apply_defaults!`), `ThecoreSettings::Dumper`
-(`lib/thecore_settings/dumper.rb`), `Setting#as_yaml`, and the rake tasks `settings:load`,
-`settings:dump`, `settings:delete` and `settings:require` (`lib/thecore_settings/tasks.rb`, loaded by
-the engine). No release/3 host or ATOM calls any of them: hosts seed with `find_or_create_by!`. The maintainer decided on 2026-12-11 to drop the whole seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44), superseding #22): every entry below is deleted with the code.
-
-| id | risk | status | test |
-| --- | --- | --- | --- |
-| SET-049 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | existing, not id-named: `test/settings_test.rb` |
-| SET-050 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
-| SET-051 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
-| SET-052 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
-| SET-053 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
-| SET-009 | security | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
-
-**SET-049 Loading defaults.** *Today*: given a YAML file `n1: {k1: {kind: integer, value: 25, label: "K
-one"}, k2: {value: null}}`, when `Settings.apply_defaults!(file)` runs, then `n1/k1` is `kind:
-"integer", raw: "25", label: "K one"` and `n1/k2` is `kind: "string", raw: ""`; `enabled: false` is
-honoured on a new row; a value already set (`main/site_name = "Customised"`) is kept, as in
-`save_default` (SET-019). A missing file returns `nil` and does nothing. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
-**SET-050 Refused defaults files.** *Today*: given a defaults file, when a key uses `type:`, then it raises
-`ActiveModel::UnknownAttributeError` ("unknown attribute 'type' for ThecoreSettings::Setting."); a
-Symbol or Date value raises `Psych::DisallowedClass`; a key whose value is a scalar (`k: plain`) raises
-`NoMethodError` (`symbolize_keys!`); an empty file raises `NoMethodError` (`each_pair` for `nil`). Keys
-processed before the error stay stored. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
-**SET-051 Verbose loading writes into `main`.** *Today*: given the file of SET-049, when
-`apply_defaults!(file, true)` runs, then it prints `[settings] Loading from <file>`, `k1 - default
-'25' current ''` and `k2 - default '' current ''`, and it also creates empty rows `main/k1` and
-`main/k2`. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
-**SET-052 `rake settings:load`.** *Today*: given `config/settings.yml` (and optionally
-`config/settings.<Rails.env>.yml`) in the host, when `rake settings:load` runs, then it loads the
-environment file first and then `settings.yml`, verbose (so SET-051 applies), without overwriting set
-values: `lns: {lk: {value: lv}}` stores `lns/lk = "lv"`. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
-**SET-053 `rake settings:delete`.** *Today*: given rows in any namespace, when `rake settings:delete` runs,
-then every row is deleted (count `0`), with no confirmation. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
-**SET-009 `rake settings:dump`.** *Today*: given any rows, when `rake settings:dump` (or
-`ThecoreSettings::Dumper.dump(path)`) runs, then it raises `NoMethodError` ("undefined method `each'
-for class ThecoreSettings::Setting") and writes no file. Its `Setting#as_yaml` is public and returns
-`{"type", "enabled", "label", "value"}` with `value` = `raw`, a secret's included in clear. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
-
 ## Engine hooks
 
 What loading the gem does to a host: `ThecoreSettings::Engine` (`lib/thecore_settings/engine.rb`:
-initializers `ThecoreSettings.add_to_migrations` and `ThecoreSettings.install_after_action`, the
-`rake_tasks` block), the migrations (`db/migrate/`), the load-time branch of
+initializers `ThecoreSettings.add_to_migrations` and `ThecoreSettings.install_after_action`), the migrations (`db/migrate/`), the load-time branch of
 `lib/thecore_settings.rb` and `ThecoreSettings.migrate!`. Internal: `version.rb`, the empty
 `lib/tasks/thecore_settings_tasks.rake`, and the `else` branch of `lib/thecore_settings.rb` that loads
 the model without Rails (dead: `rails` is a dependency).
@@ -417,7 +371,7 @@ and the SPOT builders).
 | Geocoder (`Validation#add_geo_validator`, `require_geocoder`, the create migration's `latitude`/`longitude`, the `address` kind) | Setting model | D | deleted in 3.3.0 with the `geocoder` dependency |
 | russian_phone (`Validation#add_phone_validator`, `require_russian_phone`, `load_phone`/`load_phones`, the `phone` and `phones` kinds, their translations and RailsAdmin field) | Setting model | D | deleted in 3.4.0 with the `russian_phone` dependency |
 
-**Full audit 2026-12-11**: the five seams drafted above have no guard on a constant outside the
+**Full audit 2026-12-11**: the seams drafted above have no guard on a constant outside the
 gemspec's closure. Not integrations (Rails, Ruby standard library or gemspec dependencies):
 `defined?(Rails::Html::WhiteListSanitizer)` (`lib/thecore_settings.rb:4`, rails-html-sanitizer via
 Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:58`), `defined?(Rails)` in
