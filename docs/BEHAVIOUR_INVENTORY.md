@@ -268,7 +268,7 @@ RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 | SET-005 | security | confirmed | `test/secret_settings_test.rb` |
 | SET-006 | host contract | confirmed | `test/secret_settings_test.rb` |
 | SET-010 | data integrity | confirmed | `test/secret_settings_test.rb` |
-| SET-047 | data integrity | disputed: [#26](https://github.com/gabrieletassoni/thecore_settings/issues/26) | |
+| SET-047 | data integrity | confirmed | `test/secret_settings_test.rb` |
 | SET-048 | security | disputed: [#27](https://github.com/gabrieletassoni/thecore_settings/issues/27) | |
 
 **SET-001 Which keys are secret.** Given a setting key (the namespace is ignored), when
@@ -306,11 +306,11 @@ secret created with `raw: ""` stores `""`.
 destroy the row (the host's seeds recreate it empty); `Settings.set(key, "")` keeps the old value
 (SET-002). `update_column(:raw, "")` skips the callback and clears it.
 
-**SET-047 A blank save of a non-string secret.** *Today*: given `y/token` with `kind: "integer", raw:
-"42"`, when it is saved with `raw: ""`, then the stored value becomes `"0"`; `y/api_key` with `kind:
-"boolean", raw: "true"` saved with `nil` becomes `"false"` (the kind's blank default is filled before
-the secret is kept). *Intended* (maintainer, 2026-12-11): a blank save keeps the stored secret
-whatever its kind: `"42"` and `"true"` stay ([#26](https://github.com/gabrieletassoni/thecore_settings/issues/26)).
+**SET-047 A blank save of a non-string secret.** Given `y/token` with `kind: "integer", raw: "42"`,
+when it is saved with `raw: ""`, then `"42"` stays; `y/api_key` with `kind: "boolean", raw: "true"`
+saved with `nil` keeps `"true"`. The stored secret is restored before the kind's blank default is
+filled in. Fixed in 3.7.0 ([#26](https://github.com/gabrieletassoni/thecore_settings/issues/26)):
+before it, they became `"0"` and `"false"`.
 
 **SET-048 `inspect` shows a secret.** *Today*: given a stored `smtp/password = "s3cret"`, when
 `inspect` is called on the row, then the output contains `s3cret`; `Setting.filter_attributes` is
