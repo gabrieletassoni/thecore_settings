@@ -12,6 +12,7 @@ module ThecoreSettings
         base.before_validation(if: :integer_kind?) { self.raw = raw.strip if raw.is_a?(String) }
         base.validates_numericality_of :raw, only_integer: true, if: :integer_kind?
         base.validates_numericality_of :raw, if: :float_kind?
+        base.validates_inclusion_of :raw, in: %w[true false], if: :boolean_kind?
 
         add_validators(base)
       end
