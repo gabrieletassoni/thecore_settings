@@ -377,12 +377,13 @@ the model without Rails (dead: `rails` is a dependency).
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-054 | host contract | confirmed | |
-| SET-055 | data integrity | confirmed | |
+| SET-054 | host contract | confirmed | `test/engine_hooks_test.rb` |
+| SET-055 | data integrity | confirmed | `test/engine_hooks_test.rb` |
 | SET-056 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
 | SET-057 | host contract | disputed: [#45](https://github.com/gabrieletassoni/thecore_settings/issues/45) | |
-| SET-058 | host contract | confirmed | |
+| SET-058 | host contract | confirmed | `test/engine_hooks_test.rb` |
 | SET-059 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
+| SET-060 | data integrity | disputed: [#48](https://github.com/gabrieletassoni/thecore_settings/issues/48) | |
 
 **SET-054 The engine's migrations join the host's.** Given a host whose root path does not match the
 engine's root, when the app boots, then the engine's `db/migrate` is appended to the host's
@@ -393,7 +394,7 @@ app inside the gem), nothing is appended: the Dummy app has only `test/dummy/db/
 **SET-055 The table.** Given the migrations run, then `thecore_settings` has `enabled` (boolean,
 default `true`), `kind` (string, not null, default `"string"`), `ns` (string, default `"main"`), `key`
 (string, not null), `raw` (text), `label` (string) and timestamps, an index on `key` and a unique index
-on `(ns, key)`. The create migration is `if_not_exists`.
+on `(ns, key)`. A re-run of the create migration is SET-060.
 
 **SET-056 Migrating from `rails_admin_settings`.** *Today* (read-only, not probed): given a
 `rails_admin_settings` table, when the migration runs, then each old row is copied by
@@ -413,6 +414,12 @@ connection errors are not rescued.
 
 **SET-059 `ThecoreSettings.migrate!`.** *Today*: given a row with `ns: nil`, when `ThecoreSettings.migrate!`
 runs, then its `ns` becomes `"main"`. *Intended* (maintainer, 2026-12-11): drop: nothing calls it; the entry is deleted with the code ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
+
+**SET-060 Re-running the create migration.** *Today*: given the `thecore_settings` table and its
+indexes, when the create migration runs again, then `create_table ... if_not_exists: true` skips the
+table but `add_index` raises `ActiveRecord::StatementInvalid` (`PG::DuplicateTable: relation
+"index_thecore_settings_on_key" already exists`). *Intended* (maintainer, 2026-12-11): a re-run on an
+existing table is a no-op; the indexes are `if_not_exists` too ([#48](https://github.com/gabrieletassoni/thecore_settings/issues/48)).
 
 ## Optional integrations
 
