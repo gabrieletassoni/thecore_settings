@@ -9,7 +9,8 @@ module ThecoreSettings
         base.validates_presence_of :key
         base.validates_uniqueness_of :key, scope: :ns
         base.validates_inclusion_of :kind, in: ThecoreSettings.kinds
-        base.validates_numericality_of :raw, if: :integer_kind?
+        base.before_validation(if: :integer_kind?) { self.raw = raw.strip if raw.is_a?(String) }
+        base.validates_numericality_of :raw, only_integer: true, if: :integer_kind?
         base.validates_numericality_of :raw, if: :float_kind?
 
         add_validators(base)

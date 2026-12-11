@@ -119,7 +119,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-028 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-029 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-030 | data integrity | confirmed | `test/setting_model_test.rb` |
-| SET-031 | data integrity | disputed: [#36](https://github.com/gabrieletassoni/thecore_settings/issues/36) | existing, not id-named: `test/settings_test.rb` |
+| SET-031 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-032 | data integrity | disputed: [#37](https://github.com/gabrieletassoni/thecore_settings/issues/37) | existing, not id-named: `test/settings_test.rb` |
 | SET-033 | data integrity | disputed: [#38](https://github.com/gabrieletassoni/thecore_settings/issues/38) | existing, not id-named: `test/settings_test.rb` |
 | SET-034 | security | confirmed | `test/setting_model_test.rb` |
@@ -162,9 +162,11 @@ otherwise; `value` is `0`, `0.0`, `false`, `nil`, `nil` respectively, `""` as an
 `html, code, sanitized, strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw`, and
 `""` for `string, text, email, url, domain, color`.
 
-**SET-031 Numbers.** *Today*: given `kind: "integer"`, when `raw` is `"12.5"` or `" 12 "`, then it is valid and
-reads `12`; `"abc"` is invalid with "Value is not a number". `kind: "float"` with `"1e3"` reads
-`1000.0`. Stored values come back typed (`"3"` → `3`, `"0.5"` → `0.5`). *Intended* (maintainer, 2026-12-11): integers only: `"12.5"` is invalid ("Value must be an integer"); `"12"` and `" 12 "` read `12` ([#36](https://github.com/gabrieletassoni/thecore_settings/issues/36)).
+**SET-031 Numbers.** Given `kind: "integer"`, when `raw` is `"12"` or `" 12 "`, then it is valid and
+reads `12` (the spaces are trimmed before saving); `"12.5"` is invalid with "Value must be an
+integer" and `"abc"` with "Value is not a number". `kind: "float"` with `"0.5"` reads `0.5` and
+`"1e3"` reads `1000.0`. Fixed in 3.7.0 ([#36](https://github.com/gabrieletassoni/thecore_settings/issues/36)):
+before it, an integer setting accepted `"12.5"` and read `12`.
 
 **SET-032 Booleans.** *Today*: given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; any other
 text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and reads `false`. *Intended* (maintainer, 2026-12-11): `raw` must be `"true"` or `"false"` (blank becomes `"false"`); any other text is a validation error on `raw` ([#37](https://github.com/gabrieletassoni/thecore_settings/issues/37)).
