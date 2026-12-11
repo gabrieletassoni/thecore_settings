@@ -115,7 +115,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | id | risk | status | test |
 | --- | --- | --- | --- |
 | SET-026 | host contract | confirmed | `test/setting_model_test.rb` |
-| SET-027 | data integrity | disputed: [#35](https://github.com/gabrieletassoni/thecore_settings/issues/35) | |
+| SET-027 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-028 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-029 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-030 | data integrity | confirmed | `test/setting_model_test.rb` |
@@ -142,10 +142,11 @@ strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw, json` in 
 `ThecoreSettings.types` is the same list; each kind has `<kind>_kind?` and `<kind>_type?`; `file`,
 `image`, `address`, `phone` and `phones` are not kinds.
 
-**SET-027 New row defaults and the key column.** *Today*: given `Setting.new(key: "z")`, then `kind` is
+**SET-027 New row defaults and the key column.** Given `Setting.new(key: "z")`, then `kind` is
 `"string"`, `ns` is `"main"` and `enabled` is `true`. An explicit `ns: nil` is stored as `nil`.
-`Setting.create(ns: "m", raw: "x")` with no key raises `ActiveRecord::NotNullViolation`; `key: ""`
-is saved. *Intended* (maintainer, 2026-12-11): a nil or blank key is a validation error on `key`; nothing reaches the database ([#35](https://github.com/gabrieletassoni/thecore_settings/issues/35)).
+`Setting.create(ns: "m", raw: "x")` with no key, or with `key: ""`, is invalid on `key` ("Key can't
+be blank") and nothing reaches the database. Fixed in 3.7.0 ([#35](https://github.com/gabrieletassoni/thecore_settings/issues/35)):
+before it, a nil key raised `ActiveRecord::NotNullViolation` and a blank key was saved.
 
 **SET-028 One row per namespace and key.** Given `m/u`, when another `m/u` is created, then it is
 invalid with "Key has already been taken"; `m/U` is a different key and is saved.
