@@ -124,7 +124,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-033 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-034 | security | confirmed | `test/setting_model_test.rb` |
 | SET-035 | data integrity | confirmed | `test/setting_model_test.rb` |
-| SET-036 | data integrity | disputed: [#39](https://github.com/gabrieletassoni/thecore_settings/issues/39) | |
+| SET-036 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-037 | data integrity | disputed: [#40](https://github.com/gabrieletassoni/thecore_settings/issues/40) | |
 | SET-038 | other | confirmed |  |
 | SET-039 | security | confirmed | `test/setting_model_test.rb` |
@@ -185,9 +185,11 @@ all but the syntax error raised `Psych::DisallowedClass` or `Psych::AliasesNotEn
 **SET-035 Email.** Given `kind: "email"`, when `raw` is `"a@b.it"`, then it is valid; `"a@"` is
 invalid with "Value Incorrect email"; blank is valid.
 
-**SET-036 Colour.** *Today*: given `kind: "color"`, when `raw` is `"zzz"`, then it is valid (no error is
-added). `HexColorValidator.matches?` is `true` for `"fff"`, `"ffffff"` and `"fff\nxx"`, `false` for
-`"#fff"` and `"ffff"`. *Intended* (maintainer, 2026-12-11): `"zzz"`, `"ffff"` and `"fff\nxx"` are invalid ("Value Incorrect color"); `"fff"`, `"#fff"`, `"ffffff"`, `"#ffffff"` and blank are valid ([#39](https://github.com/gabrieletassoni/thecore_settings/issues/39)).
+**SET-036 Colour.** Given `kind: "color"`, when `raw` is three or six hex digits with an optional
+leading `#` (`"fff"`, `"#fff"`, `"ffffff"`, `"#FFFFFF"`) or blank, then it is valid; anything else
+(`"zzz"`, `"ffff"`, `"fff\nxx"`, `"##fff"`) is invalid with "Value Incorrect color". Fixed in 3.7.0
+([#39](https://github.com/gabrieletassoni/thecore_settings/issues/39)): before it, the validator
+appended to `errors[attribute]`, which Rails ≥ 6.1 ignores, so every value was valid.
 
 **SET-037 URL and domain.** *Today*: given `kind: "url"`, when `raw` is `"example.com/a?b=1"`, then it is
 stored as `"http://example.com/a?b=1"`; `"ht tp://%%%"` raises `Addressable::URI::InvalidURIError`
