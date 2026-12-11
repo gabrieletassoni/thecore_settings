@@ -50,8 +50,15 @@ class EngineBootTest < ActiveSupport::TestCase
 
   DUMMY = File.expand_path('dummy', __dir__)
 
+  # The script's value is printed as RESULT=<inspect>: under the ATOM CI line, SimpleCov runs in the
+  # subprocess too and prints its own summary at exit.
   def boot(script, env = {})
-    Open3.capture2e({ 'RAILS_ENV' => 'test' }.merge(env), 'bin/rails', 'runner', script, chdir: DUMMY)
+    runner = "puts \"RESULT=\#{(#{script}).inspect}\""
+    Open3.capture2e({ 'RAILS_ENV' => 'test' }.merge(env), 'bin/rails', 'runner', runner, chdir: DUMMY)
+  end
+
+  def result(output)
+    output[/^RESULT=(.*)$/, 1]
   end
 
   def database_url(name)
@@ -63,26 +70,27 @@ class EngineBootTest < ActiveSupport::TestCase
     ThecoreSettings::Setting.create!(ns: 'boot-ns', key: 'a')
     ThecoreSettings::Setting.create!(ns: 'main', key: 'b')
 
-    output, status = boot('puts ThecoreSettings::Setting.methods.grep(/\\Ans_/).sort.inspect')
+    output, status = boot('ThecoreSettings::Setting.methods.grep(/\\Ans_/).sort')
 
     assert status.success?, output
-    assert_equal '[:ns_boot_ns, :ns_main]', output.lines.last.strip
+    assert_equal '[:ns_boot_ns, :ns_main]', result(output)
   ensure
     ThecoreSettings::Setting.delete_all
   end
 
   test 'SET-058 a missing database boots as no table' do
-    output, status = boot('puts Settings.table_exists?', 'RAILS_ENV' => 'nodb', 'DATABASE_URL' => database_url('nodb'))
+    output, status = boot('Settings.table_exists?',
+                          'RAILS_ENV' => 'nodb', 'DATABASE_URL' => database_url('nodb'), 'SECRET_KEY_BASE_DUMMY' => '1')
 
     assert status.success?, output
-    assert_equal 'false', output.lines.last.strip
+    assert_equal 'false', result(output)
   end
 
   test 'SET-058 an unreachable database server fails the boot' do
-    output, status = boot('puts :booted', 'DATABASE_URL' => 'postgres://nobody:none@127.0.0.1:1/thecore_settings_test')
+    output, status = boot(':booted', 'DATABASE_URL' => 'postgres://nobody:none@127.0.0.1:1/thecore_settings_test')
 
     assert_not status.success?
     assert output.include?('(ActiveRecord::DatabaseConnectionError)'), output.lines.first(2).join
-    assert_not output.include?('booted'), 'the runner script ran'
+    assert_nil result(output), 'the runner script ran'
   end
 end
