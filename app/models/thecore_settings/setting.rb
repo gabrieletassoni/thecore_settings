@@ -45,6 +45,13 @@ module ThecoreSettings
       super(options).tap { |hash| hash["raw"] = nil if hash.key?("raw") }
     end
 
+    # inspect, full_inspect and pp show a secret's raw as [FILTERED] (SET-048).
+    def attribute_for_inspect(attr_name)
+      return ActiveSupport::ParameterFilter::FILTERED if secret? && attr_name.to_s == "raw"
+
+      super
+    end
+
     def disabled?
       !enabled
     end

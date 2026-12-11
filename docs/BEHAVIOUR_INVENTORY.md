@@ -269,7 +269,7 @@ RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 | SET-006 | host contract | confirmed | `test/secret_settings_test.rb` |
 | SET-010 | data integrity | confirmed | `test/secret_settings_test.rb` |
 | SET-047 | data integrity | confirmed | `test/secret_settings_test.rb` |
-| SET-048 | security | disputed: [#27](https://github.com/gabrieletassoni/thecore_settings/issues/27) | |
+| SET-048 | security | confirmed | `test/secret_settings_test.rb` |
 
 **SET-001 Which keys are secret.** Given a setting key (the namespace is ignored), when
 `Setting.secret_key?(key)` is called, then it is `true`, case-insensitively, when the whole key, or
@@ -312,10 +312,12 @@ saved with `nil` keeps `"true"`. The stored secret is restored before the kind's
 filled in. Fixed in 3.7.0 ([#26](https://github.com/gabrieletassoni/thecore_settings/issues/26)):
 before it, they became `"0"` and `"false"`.
 
-**SET-048 `inspect` shows a secret.** *Today*: given a stored `smtp/password = "s3cret"`, when
-`inspect` is called on the row, then the output contains `s3cret`; `Setting.filter_attributes` is
-`[]`. *Intended* (maintainer, 2026-12-11): `inspect` of a secret row shows `raw: [FILTERED]`;
-non-secret rows are unchanged ([#27](https://github.com/gabrieletassoni/thecore_settings/issues/27)).
+**SET-048 `inspect` filters a secret.** Given a stored `smtp/password = "s3cret"`, when `inspect`,
+`full_inspect` or `pretty_inspect` is called on the row (Rails console, logs, error reports), then
+the output shows `raw: [FILTERED]` and never `s3cret`; a non-secret row (`smtp/host`) shows its
+`raw` as usual. Fixed in 3.7.0 ([#27](https://github.com/gabrieletassoni/thecore_settings/issues/27)):
+before it, `inspect` printed the secret in clear (`Setting.filter_attributes` was `[]` and the
+host's `filter_parameters` don't match a column named `raw`).
 
 ## Engine hooks
 
