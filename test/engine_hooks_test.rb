@@ -32,7 +32,7 @@ class EngineHooksTest < ActiveSupport::TestCase
   end
 
   test 'SET-057 an ActionController::Base request ends with no memoized namespace' do
-    %i[d c m].each { |name| Settings.ns(name).load! }
+    [:d, :c, :m].each { |name| Settings.ns(name).load! }
 
     run_action(ActionController::Base)
 

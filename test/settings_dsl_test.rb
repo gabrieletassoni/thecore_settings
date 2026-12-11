@@ -94,7 +94,10 @@ class SettingsDslTest < ActiveSupport::TestCase
     Settings.unload!
     assert_equal 'new', Settings.ns(:cache).value_name
   end
+end
 
+# Writes through the DSL: invalid values, YAML values, create conflicts, deleting.
+class SettingsDslWritesTest < ActiveSupport::TestCase
   test 'SET-022 an invalid value on create raises RecordInvalid, a StandardError, and stores nothing' do
     error = begin
       Settings.ns(:bad).set(:count, 'abc', kind: 'integer')

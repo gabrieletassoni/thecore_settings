@@ -14,7 +14,7 @@ module ThecoreSettings
       require File.dirname(__FILE__) + '/../../app/models/thecore_settings/setting.rb'
 
       # Every Rails request, HTML or API, starts with no memoized namespace (SET-057).
-      %i[action_controller_base action_controller_api].each do |hook|
+      [:action_controller_base, :action_controller_api].each do |hook|
         ActiveSupport.on_load(hook) { after_action { Settings.unload! } }
       end
     end
