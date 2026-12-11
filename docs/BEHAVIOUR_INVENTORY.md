@@ -43,7 +43,7 @@ on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/2
 | SET-015 | host contract | confirmed | `test/settings_dsl_test.rb` |
 | SET-021 | other | confirmed |  |
 | SET-022 | data integrity | confirmed | `test/settings_dsl_test.rb` |
-| SET-023 | data integrity | disputed: [#32](https://github.com/gabrieletassoni/thecore_settings/issues/32) | existing, not id-named: `test/settings_test.rb` |
+| SET-023 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-024 | data integrity | disputed: [#33](https://github.com/gabrieletassoni/thecore_settings/issues/33) | |
 | SET-025 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 
@@ -90,10 +90,14 @@ and `raw` stays `"5"`. An unknown option (`foo: 1`, or `type:` on a namespace's 
 before it, a create raised `ThecoreSettings::PersistenceException`, an `Exception` that a plain
 `rescue` missed; that class is removed.
 
-**SET-023 YAML values through the DSL.** *Today*: given `kind: "yaml"`, when `set(:ya, ["a", "b"], kind:
-"yaml")` runs, then `raw` is `["a", "b"]` (Ruby `inspect`) and the value reads back `["a", "b"]`;
-`set(:yh, {"a" => 1}, kind: "yaml")` and `Settings.set(:ty2, {"a" => 1}, ns: "s", type: "yaml")`
-raise `ActiveRecord::RecordInvalid` ("Validation failed: Value Incorrect YAML"). *Intended* (maintainer, 2026-12-11): a non-String value with `kind: "yaml"` is stored as its `to_yaml` and reads back equal (`{"a" => 1}`); the `type:` branch goes ([#32](https://github.com/gabrieletassoni/thecore_settings/issues/32)).
+**SET-023 YAML values through the DSL.** Given `kind: "yaml"`, when `set(:yh, {"a" => 1}, kind:
+"yaml")` or `set(:ya, ["a", "b"], kind: "yaml")` runs, then `raw` is the value's YAML (`"---\na:
+1\n"`, `"---\n- a\n- b\n"`) and it reads back equal (`{"a" => 1}`, `["a", "b"]`). A non-String value
+written to a stored `yaml` row without `kind:` (`Settings.ns(:y).yh = {"b" => 2}`) is stored the same
+way; a String is stored as given. Fixed in 3.7.0
+([#32](https://github.com/gabrieletassoni/thecore_settings/issues/32)): before it, the value was
+stored as its Ruby `inspect`, so a Hash was refused ("Value Incorrect YAML"), and `to_yaml` ran only
+for the dead `type: "yaml"` option of a namespace's `set`.
 
 **SET-024 A create conflict picks another namespace.** *Today*: given namespace `c` already loaded, then rows
 `other/dup = "OTHER"` and `c/dup = "MINE"` created outside the DSL, when `Settings.ns(:c).set(:dup,

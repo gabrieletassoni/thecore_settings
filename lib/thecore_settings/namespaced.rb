@@ -57,11 +57,10 @@ module ThecoreSettings
       key = key.to_s
       options.symbolize_keys!
 
-      if !options[:type].nil? && options[:type] == 'yaml' && !value.nil?
-        if value.class.name != 'String'
-          value = value.to_yaml
-        end
-      end
+      # A non-String value of a yaml setting (given kind, or the stored row's) is stored as its YAML
+      # (SET-023).
+      kind = options[:kind] || @settings[key]&.kind
+      value = value.to_yaml if kind.to_s == 'yaml' && !value.nil? && !value.is_a?(::String)
 
       options.merge!(value: value)
       if @locked
