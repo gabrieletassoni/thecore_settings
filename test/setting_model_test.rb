@@ -161,6 +161,29 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     end
   end
 
+  test 'SET-031 an integer setting reads whole numbers, spaces trimmed' do
+    { '12' => 12, ' 12 ' => 12, '3' => 3 }.each do |raw, value|
+      row = setting(kind: 'integer', raw: raw)
+
+      assert row.valid?, raw.inspect
+      assert_equal value, row.value, raw.inspect
+    end
+  end
+
+  test 'SET-031 an integer setting refuses decimals and text' do
+    { '12.5' => 'Value must be an integer', 'abc' => 'Value is not a number' }.each do |raw, message|
+      row = setting(kind: 'integer', raw: raw)
+
+      assert_not row.valid?, raw
+      assert_equal [message], row.errors.full_messages
+    end
+  end
+
+  test 'SET-031 a float setting reads decimals and exponents' do
+    assert_in_delta 0.5, setting(kind: 'float', raw: '0.5').value
+    assert_in_delta 1000.0, setting(kind: 'float', raw: '1e3').value
+  end
+
   test 'SET-034 a json value reads back parsed' do
     assert_equal({ 'a' => [1, 2] }, setting(kind: 'json', raw: '{"a":[1,2]}').value)
   end
