@@ -140,20 +140,11 @@ module ThecoreSettings
       options.delete(:default)
       options[:ns] = @name
 
-      if @settings[key].nil?
-        v = ::ThecoreSettings::Setting.create(options.merge(key: key))
-        if !v.persisted?
-          invalid = v
-          v = ::ThecoreSettings::Setting.where(key: key).first if invalid.errors[:key].any?
-          ::Kernel.raise ::ActiveRecord::RecordInvalid, invalid if v.equal?(invalid) || v.nil?
-        end
-        @settings[key] = v
-      else
-        # Pre Rails 6.1 vs Post Rails 6.1
-        # In Rails 6.1 update_attributes has been deprecated
-        @settings[key].respond_to?('update_attributes!') ? @settings[key].update_attributes!(options) : @settings[key].update!(options)
-      end
-      @settings[key]
+      # The row of this namespace and key, stored or new (SET-024); update! raises RecordInvalid on an
+      # invalid value (SET-022) before anything is memoized.
+      v = @settings[key] || ::ThecoreSettings::Setting.find_or_initialize_by(ns: @name, key: key)
+      v.update!(options)
+      @settings[key] = v
     end
   end
 end

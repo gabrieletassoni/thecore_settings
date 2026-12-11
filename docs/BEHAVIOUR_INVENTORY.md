@@ -29,7 +29,7 @@ The `Settings` class (`lib/thecore_settings/settings.rb`), the per-namespace obj
 `set` / `unload!` / `destroy_all!` / `table_exists?` / `root_file_path`, and on a namespace `get`,
 `set`, `[]`, `[]=`, `enabled?`, `load!`, `unload!`, `destroy!`, `destroy_all!`. The default namespace
 is always `"main"`. Internal: the mutexes, `inspect` / `pretty_inspect` / `nil?`, and
-`write_to_database`'s `update_attributes!` branch (dead on Rails ≥ 6.1). Removed in 3.6.0 as unused
+`write_to_database`. Removed in 3.6.0 as unused
 on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)): `save_default`,
 `create_setting`, the `fallback:` option with `ThecoreSettings::Fallback`, `ns_fallback` and
 `getnc`, and `ns_default=`; their ids SET-016..SET-020 are not reused.
@@ -44,7 +44,7 @@ on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/2
 | SET-021 | other | confirmed |  |
 | SET-022 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-023 | data integrity | confirmed | `test/settings_dsl_test.rb` |
-| SET-024 | data integrity | disputed: [#33](https://github.com/gabrieletassoni/thecore_settings/issues/33) | |
+| SET-024 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-025 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 
 **SET-011 Namespace names.** Given no namespace option, when `Settings.ns(nil)`, `Settings.ns(:main)`
@@ -99,10 +99,13 @@ way; a String is stored as given. Fixed in 3.7.0
 stored as its Ruby `inspect`, so a Hash was refused ("Value Incorrect YAML"), and `to_yaml` ran only
 for the dead `type: "yaml"` option of a namespace's `set`.
 
-**SET-024 A create conflict picks another namespace.** *Today*: given namespace `c` already loaded, then rows
+**SET-024 A create conflict writes to its own row.** Given namespace `c` already loaded, then rows
 `other/dup = "OTHER"` and `c/dup = "MINE"` created outside the DSL, when `Settings.ns(:c).set(:dup,
-"NEW")` runs, then it returns the `other/dup` row unchanged, `c/dup` stays `"MINE"`, and a second
-`set(:dup, "NEWER")` raises `ActiveRecord::RecordInvalid` ("Key has already been taken"). *Intended* (maintainer, 2026-12-11): the row is looked up by `ns` and `key` and the value written to it: `c/dup` becomes `"NEW"`, then `"NEWER"`, and `other/dup` is untouched ([#33](https://github.com/gabrieletassoni/thecore_settings/issues/33)).
+"NEW")` runs, then it returns the `c/dup` row, now `"NEW"`; a second `set(:dup, "NEWER")` stores
+`"NEWER"`, and `other/dup` stays `"OTHER"`. Fixed in 3.7.0
+([#33](https://github.com/gabrieletassoni/thecore_settings/issues/33)): before it, the row was looked
+up by `key` alone, so the first `set` returned `other/dup` unchanged and the second raised "Key has
+already been taken".
 
 **SET-025 Deleting.** Given rows in namespace `s`, when `Settings.ns(:s).destroy!(:ow)` runs, then
 that row is gone; `Settings.ns(:s).destroy_all!` deletes every row of `s`; `Settings.destroy_all!`
@@ -388,7 +391,7 @@ gemspec's closure. Not integrations (Rails, Ruby standard library or gemspec dep
 `defined?(Rails::Html::WhiteListSanitizer)` (`lib/thecore_settings.rb:4`, rails-html-sanitizer via
 Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:22`), `defined?(Rails)` in
 `Settings.root_file_path` and `require_rails`, `defined?(ActionController::Base)`
-(`lib/thecore_settings/engine.rb:16`), `respond_to?('update_attributes!')` (`namespaced.rb:161`), and
+(`lib/thecore_settings/engine.rb:16`), and
 the `LoadError` rescues of `require_sanitize`, `require_validates_email_format_of` and
 `require_addressable` (`require_helpers.rb`), whose gems are all in the gemspec. No gem is used without
 being in the gemspec.

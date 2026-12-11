@@ -149,6 +149,20 @@ class SettingsDslTest < ActiveSupport::TestCase
     assert_equal "a: 1\n", ThecoreSettings::Setting.find_by!(ns: 'y', key: 'ys').raw
   end
 
+  test 'SET-024 a create conflict writes to the row of the same namespace and key' do
+    Settings.ns(:c).other_key = 'loaded'
+    ThecoreSettings::Setting.create!(ns: 'other', key: 'dup', raw: 'OTHER')
+    ThecoreSettings::Setting.create!(ns: 'c', key: 'dup', raw: 'MINE')
+
+    row = Settings.ns(:c).set(:dup, 'NEW')
+
+    assert_equal %w[c dup NEW], [row.ns, row.key, row.raw]
+    assert_equal 'NEW', ThecoreSettings::Setting.find_by!(ns: 'c', key: 'dup').raw
+    Settings.ns(:c).set(:dup, 'NEWER')
+    assert_equal 'NEWER', ThecoreSettings::Setting.find_by!(ns: 'c', key: 'dup').raw
+    assert_equal 'OTHER', ThecoreSettings::Setting.find_by!(ns: 'other', key: 'dup').raw
+  end
+
   test 'SET-025 destroy! deletes one key of one namespace' do
     Settings.ns(:s).ow = 'a'
     Settings.ns(:s).keep = 'b'
