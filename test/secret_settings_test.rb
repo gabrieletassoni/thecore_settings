@@ -13,7 +13,7 @@ class SecretSettingsTest < ActiveSupport::TestCase
     end
   end
 
-  test "saving a secret blank keeps the stored value; a new value replaces it" do
+  test "SET-002 a blank save keeps a secret" do
     setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
 
     setting.update!(raw: "")
@@ -21,28 +21,80 @@ class SecretSettingsTest < ActiveSupport::TestCase
 
     setting.update!(raw: nil)
     assert_equal "s3cret", setting.reload.raw
+  end
+
+  test "SET-002 a blank save through the DSL keeps a secret" do
+    Settings.ns(:smtp).password = "s3cret"
+
+    Settings.ns(:smtp).password = ""
+
+    Settings.unload!
+    assert_equal "s3cret", Settings.ns(:smtp).password
+  end
+
+  test "SET-003 a new value replaces a secret" do
+    setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
 
     setting.update!(raw: "n3w")
+
     assert_equal "n3w", setting.reload.raw
   end
 
-  test "saving a non-secret blank still clears it" do
+  test "SET-004 a blank save clears a non-secret" do
     setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "user_name", raw: "mailer")
 
     setting.update!(raw: "")
     assert_equal "", setting.reload.raw
   end
 
-  test "the value of a secret is never serialized, the other settings are unchanged" do
+  test "SET-005 a secret is never serialized" do
     secret = ThecoreSettings::Setting.create!(ns: "vapid", key: "private_key", raw: "PRIVATE-PEM")
     plain = ThecoreSettings::Setting.create!(ns: "vapid", key: "public_key", raw: "PUBLIC-PEM")
+    relation = ThecoreSettings::Setting.where(ns: "vapid")
 
-    [secret.to_json, secret.as_json(only: [:raw]).to_json, secret.as_json(methods: [:value, :attributes, :raw_was]).to_json,
-     ThecoreSettings::Setting.where(ns: "vapid").to_json].each do |json|
-      refute_includes json, "PRIVATE-PEM"
+    [secret.to_json, secret.as_json(only: [:raw]).to_json, secret.as_json(except: [:id]).to_json,
+     secret.as_json(methods: [:value, :attributes, :raw_was]).to_json, relation.to_json, relation.as_json.to_json].each do |json|
+      assert_not_includes json, "PRIVATE-PEM"
     end
     assert_nil secret.as_json["raw"]
+    assert_equal ["raw"], secret.as_json(only: [:raw]).keys
+    assert_not_includes secret.as_json(methods: [:value, :raw_was]).keys, "value"
     assert_equal "PUBLIC-PEM", plain.as_json["raw"]
-    assert_equal "PRIVATE-PEM", ThecoreSettings::Setting.find_by(ns: "vapid", key: "private_key").raw
+    assert_equal "PUBLIC-PEM", plain.as_json(methods: [:value])["value"]
+  end
+
+  test "SET-006 host code reads the secret" do
+    Settings.ns(:smtp).password = "s3cret"
+    Settings.unload!
+
+    assert_equal "s3cret", Settings.ns(:smtp).password
+    assert_equal "s3cret", Settings.ns(:smtp).get(:password).raw
+    assert_equal "s3cret", Settings.ns(:smtp).get(:password).value
+    assert_equal "s3cret", ThecoreSettings::Setting.find_by(ns: "smtp", key: "password").raw
+    assert_equal ["s3cret"], ThecoreSettings::Setting.where(ns: "smtp", key: "password").pluck(:raw)
+  end
+
+  test "SET-006 a secret created blank stores blank" do
+    setting = ThecoreSettings::Setting.create!(ns: "x", key: "api_key", raw: "")
+
+    assert_equal "", setting.reload.raw
+  end
+
+  test "SET-010 clearing a secret means destroying its row" do
+    Settings.set(:password, "s3cret", ns: "smtp")
+
+    Settings.set(:password, "", ns: "smtp")
+    assert_equal "s3cret", ThecoreSettings::Setting.find_by!(ns: "smtp", key: "password").raw
+
+    ThecoreSettings::Setting.find_by!(ns: "smtp", key: "password").destroy!
+    assert_not ThecoreSettings::Setting.exists?(ns: "smtp", key: "password")
+  end
+
+  test "SET-010 update_column skips the callback and clears a secret" do
+    setting = ThecoreSettings::Setting.create!(ns: "smtp", key: "password", raw: "s3cret")
+
+    setting.update_column(:raw, "") # rubocop:disable Rails/SkipsModelValidations -- SET-010: the bypass is the behaviour under test
+
+    assert_equal "", setting.reload.raw
   end
 end
