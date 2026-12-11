@@ -184,6 +184,22 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     assert_in_delta 1000.0, setting(kind: 'float', raw: '1e3').value
   end
 
+  test 'SET-032 a boolean setting reads true or false' do
+    assert_equal true, setting(kind: 'boolean', raw: 'true').value
+    assert_equal false, setting(kind: 'boolean', raw: 'false').value
+    assert setting(kind: 'boolean', raw: 'true').valid?
+    assert setting(kind: 'boolean', raw: 'false').valid?
+  end
+
+  test 'SET-032 a boolean setting refuses any other text' do
+    %w[TRUE 1 yes on t x].each do |raw|
+      row = setting(kind: 'boolean', raw: raw)
+
+      assert_not row.valid?, raw
+      assert_equal ['Value is not included in the list'], row.errors.full_messages
+    end
+  end
+
   test 'SET-033 a yaml value reads back parsed' do
     row = setting(kind: 'yaml', raw: "a: 1\nb: [x]")
 

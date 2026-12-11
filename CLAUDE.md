@@ -45,7 +45,7 @@ touches the host app's database. The schema comes from the engine's own `db/migr
 bundle install
 (cd test/dummy && RAILS_ENV=test bin/rails db:create)   # one-time
 bin/test                                               # or: bundle exec rake test
-bin/test test/settings_test.rb                         # single file
+bin/test test/settings_dsl_test.rb                     # single file
 JUNIT_REPORT_DIR=tmp/junit bin/test                    # + JUnit XML, as CI does
 ```
 

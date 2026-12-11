@@ -132,7 +132,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-029 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-030 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-031 | data integrity | confirmed | `test/setting_model_test.rb` |
-| SET-032 | data integrity | disputed: [#37](https://github.com/gabrieletassoni/thecore_settings/issues/37) | existing, not id-named: `test/settings_test.rb` |
+| SET-032 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-033 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-034 | security | confirmed | `test/setting_model_test.rb` |
 | SET-035 | data integrity | confirmed | `test/setting_model_test.rb` |
@@ -180,8 +180,12 @@ integer" and `"abc"` with "Value is not a number". `kind: "float"` with `"0.5"` 
 `"1e3"` reads `1000.0`. Fixed in 3.7.0 ([#36](https://github.com/gabrieletassoni/thecore_settings/issues/36)):
 before it, an integer setting accepted `"12.5"` and read `12`.
 
-**SET-032 Booleans.** *Today*: given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; any other
-text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and reads `false`. *Intended* (maintainer, 2026-12-11): `raw` must be `"true"` or `"false"` (blank becomes `"false"`); any other text is a validation error on `raw` ([#37](https://github.com/gabrieletassoni/thecore_settings/issues/37)).
+**SET-032 Booleans.** Given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; `"false"`
+reads `false`, and blank becomes `"false"` (SET-030). Any other text (`"TRUE"`, `"1"`, `"yes"`,
+`"on"`, `"t"`, `"x"`) is invalid with "Value is not included in the list". Fixed in 3.7.0
+([#37](https://github.com/gabrieletassoni/thecore_settings/issues/37)): before it, any text was
+valid and read `false`. Checked before the release (2026-12-11): no boolean setting exists in the
+11 Labs databases or in this ATOM's dependants' code.
 
 **SET-033 YAML.** Given `kind: "yaml"`, when `raw` is `"a: 1\nb: [x]"`, then it reads `{"a" => 1, "b"
 => ["x"]}`. Every refused YAML (a syntax error `"a: [1"`, a disallowed class `":sym"` or `"d:
