@@ -133,13 +133,7 @@ module ThecoreSettings
     end
 
     def load_yaml
-      if defined?(Psych) && Psych.respond_to?(:safe_load)
-        Psych.safe_load(raw)
-      else
-        require_safe_yaml do
-          YAML.safe_load(raw)
-        end
-      end
+      Psych.safe_load(raw)
     end
 
     def load_json
