@@ -176,11 +176,6 @@ Lint/RedundantRequireStatement:
     - 'lib/thecore_settings/settings.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
-Lint/RedundantStringCoercion:
-  Exclude:
-    - 'lib/thecore_settings/tasks.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle.
 # SupportedStyles: strict, consistent
 Lint/SymbolConversion:
@@ -192,7 +187,6 @@ Lint/SymbolConversion:
 Lint/UnusedBlockArgument:
   Exclude:
     - 'lib/thecore_settings/engine.rb'
-    - 'lib/thecore_settings/tasks.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowUnusedKeywordArguments, IgnoreEmptyMethods, IgnoreNotImplementedMethods, NotImplementedExceptions.
@@ -259,11 +253,6 @@ Naming/AccessorMethodName:
   Exclude:
     - 'lib/thecore_settings/settings.rb'
 
-# Configuration parameters: MinNameLength, AllowNamesEndingInNumbers, AllowedNames, ForbiddenNames.
-# AllowedNames: as, at, by, cc, db, id, if, in, io, ip, of, on, os, pp, to
-Naming/MethodParameterName:
-  Exclude:
-
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Rails/ActiveRecordAliases:
   Exclude:
@@ -285,7 +274,6 @@ Rails/Output:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/processing.rb'
-    - 'lib/thecore_settings/tasks.rb'
 
 Rails/OutputSafety:
   Exclude:
@@ -401,14 +389,12 @@ Style/ConditionalAssignment:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/settings.rb'
-    - 'lib/thecore_settings/tasks.rb'
 
 # Configuration parameters: AllowedConstants.
 Style/Documentation:
   Exclude:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/dumper.rb'
     - 'lib/thecore_settings/engine.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/kinds.rb'
@@ -445,7 +431,6 @@ Style/FrozenStringLiteralComment:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/tasks/thecore_settings_tasks.rake'
     - 'lib/thecore_settings.rb'
-    - 'lib/thecore_settings/dumper.rb'
     - 'lib/thecore_settings/engine.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/kinds.rb'
@@ -453,7 +438,6 @@ Style/FrozenStringLiteralComment:
     - 'lib/thecore_settings/processing.rb'
     - 'lib/thecore_settings/require_helpers.rb'
     - 'lib/thecore_settings/settings.rb'
-    - 'lib/thecore_settings/tasks.rb'
     - 'lib/thecore_settings/validation.rb'
     - 'lib/thecore_settings/version.rb'
     - 'test/dummy/Rakefile'
@@ -476,14 +460,6 @@ Style/GuardClause:
   Exclude:
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/validation.rb'
-
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, EnforcedShorthandSyntax, UseHashRocketsWithSymbolValues, PreferHashRocketsForNonAlnumEndingSymbols.
-# SupportedStyles: ruby19, hash_rockets, no_mixed_keys, ruby19_no_mixed_keys
-# SupportedShorthandSyntax: always, never, either, consistent, either_consistent
-Style/HashSyntax:
-  Exclude:
-    - 'lib/thecore_settings/tasks.rb'
 
 # This cop supports safe autocorrection (--autocorrect).
 Style/IfUnlessModifier:
@@ -584,7 +560,6 @@ Style/StringLiterals:
     - 'app/models/thecore_settings/setting.rb'
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/require_helpers.rb'
-    - 'lib/thecore_settings/tasks.rb'
     - 'lib/thecore_settings/version.rb'
     - 'test/dummy/Rakefile'
     - 'test/dummy/config.ru'

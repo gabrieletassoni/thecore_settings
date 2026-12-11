@@ -48,10 +48,6 @@ class Settings < BasicObject
       end
     end
 
-    def apply_defaults!(file, verbose = false)
-      ThecoreSettings.apply_defaults!(file, verbose)
-    end
-
     def get(key, options = {})
       options.symbolize_keys!
       ns(options[:ns], options).get(key, options)

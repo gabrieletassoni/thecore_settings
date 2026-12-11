@@ -53,9 +53,6 @@ runtime dependency, Rails included (`>= 8.1, < 8.2`), is in the gemspec, so a mi
 suite. `Gemfile.lock` is never committed. Minitest only: the RSpec `spec/` inherited from
 `rails_admin_settings` (Mongoid) was deleted at the ATOM test standard adoption.
 
-Defaults YAML for `Settings.apply_defaults!` uses `kind:` per key; `type:` (the old
-`rails_admin_settings` spelling) is not an Active Record attribute and is refused.
-
 New behaviour starts as `confirmed` entries in `docs/BEHAVIOUR_INVENTORY.md` (thecore ADR 0013),
 with tests whose names start with the entry id, in the same commit as the code. No code for a gem
 outside the gemspec's dependency closure (thecore ADR 0014): see the inventory's Optional
