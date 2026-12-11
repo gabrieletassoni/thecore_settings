@@ -2,6 +2,7 @@
 # measured by CI when thecore_settings joined the line (thecore_settings#25, 2026-12-05); raise it by hand
 # after each Behaviour inventory seam lands, never lower it. Raised to the 3.3.0 measure (62.74% / 44.57%) when the Shrine and Geocoder
 # code went (thecore_settings#25 follow-up), and to the CI measure of 3.4.0 (65.12% / 48.40%) when
-# the russian_phone code went (thecore_settings#24).
-line: 65.1
-branch: 48.4
+# the russian_phone code went (thecore_settings#24), and to the CI measure of a92af0a (69.77% / 51.70%)
+# when the Secret settings seam landed (SET-002..SET-010, thecore_settings#28).
+line: 69.7
+branch: 51.7
