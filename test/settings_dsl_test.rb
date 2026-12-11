@@ -123,6 +123,32 @@ class SettingsDslTest < ActiveSupport::TestCase
     assert_raises(ActiveModel::UnknownAttributeError) { Settings.ns(:bad).set(:opt, 'v', type: 'string') }
   end
 
+  test 'SET-023 a Hash or Array with kind yaml is stored as YAML and reads back equal' do
+    Settings.ns(:y).set(:yh, { 'a' => 1 }, kind: 'yaml')
+    Settings.ns(:y).set(:ya, %w[a b], kind: 'yaml')
+    Settings.unload!
+
+    assert_equal "---\na: 1\n", ThecoreSettings::Setting.find_by!(ns: 'y', key: 'yh').raw
+    assert_equal "---\n- a\n- b\n", ThecoreSettings::Setting.find_by!(ns: 'y', key: 'ya').raw
+    assert_equal({ 'a' => 1 }, Settings.ns(:y).yh)
+    assert_equal %w[a b], Settings.ns(:y).ya
+  end
+
+  test 'SET-023 a Hash written to a stored yaml row without kind is stored as YAML' do
+    Settings.ns(:y).set(:yh, { 'a' => 1 }, kind: 'yaml')
+
+    Settings.ns(:y).yh = { 'b' => 2 }
+    Settings.unload!
+
+    assert_equal({ 'b' => 2 }, Settings.ns(:y).yh)
+  end
+
+  test 'SET-023 a String with kind yaml is stored as given' do
+    Settings.ns(:y).set(:ys, "a: 1\n", kind: 'yaml')
+
+    assert_equal "a: 1\n", ThecoreSettings::Setting.find_by!(ns: 'y', key: 'ys').raw
+  end
+
   test 'SET-025 destroy! deletes one key of one namespace' do
     Settings.ns(:s).ow = 'a'
     Settings.ns(:s).keep = 'b'
