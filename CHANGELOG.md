@@ -1,3 +1,12 @@
+## 3.5.1 (2026-12-11)
+
+Every setting key ending in `_key` is now a Secret setting, except `public_key` and `*_public_key`
+(SET-001, thecore_settings#21): `secret_key`, `access_key`, `aws_secret_access_key`,
+`encryption_key`, ... were serialized in clear and shown in RailsAdmin. Like any Secret setting
+they are still read by the code through `raw`, `serializable_hash` nulls them and a blank save keeps
+the stored value. No release/3 host or ATOM defines such a setting today (only `private_key`,
+already secret, and `public_key`).
+
 ## 3.5.0 (2026-12-10)
 
 Removed the RailsAdmin configuration of `ThecoreSettings::Setting`: the `ThecoreSettings::RailsAdminConfig`

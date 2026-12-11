@@ -4,11 +4,23 @@ require "test_helper"
 # write-only. Its value is still read by the code that needs it (SMTP, SQL Server, SMB, Web Push),
 # but no serialization returns it, and saving it blank keeps the stored value.
 class SecretSettingsTest < ActiveSupport::TestCase
-  test "keys that name a secret are secret, the others are not" do
-    %w[password admin_password private_key client_secret secret access_token api_key passwd].each do |key|
+  test "SET-001 keys that name a secret are secret, the others are not" do
+    %w[password PASSWORD admin_password smtp_password passwd private_key vapid_private_key client_secret secret
+       access_token api_key].each do |key|
       assert ThecoreSettings::Setting.secret_key?(key), "#{key} should be secret"
     end
-    %w[user_name username public_key address token_expiry contact_email max_messages_per_subscriber].each do |key|
+    assert ThecoreSettings::Setting.secret_key?(:password), ":password should be secret"
+    ["user_name", "username", "public_key", "address", "token_expiry", "password_confirmation", "passwords",
+     "smtp.password", "contact_email", "max_messages_per_subscriber", nil].each do |key|
+      refute ThecoreSettings::Setting.secret_key?(key), "#{key.inspect} should not be secret"
+    end
+  end
+
+  test "SET-001 *_key except public_key is secret" do
+    %w[secret_key access_key aws_secret_access_key encryption_key SECRET_KEY Access_Key].each do |key|
+      assert ThecoreSettings::Setting.secret_key?(key), "#{key} should be secret"
+    end
+    %w[public_key PUBLIC_KEY vapid_public_key key keys key_id key_path].each do |key|
       refute ThecoreSettings::Setting.secret_key?(key), "#{key} should not be secret"
     end
   end
