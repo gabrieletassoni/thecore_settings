@@ -1,3 +1,39 @@
+## 3.7.0 (2026-12-11)
+
+Behaviour inventory fixes (thecore#43 Phase B). Checked before release (2026-12-11): the 11 Labs
+databases store only `string` settings, and no release/3 host or ATOM defines a boolean, `html`,
+`code` or `simple_format_raw` setting.
+
+Breaking:
+
+- Reading a missing key writes nothing (SET-013, SET-014, thecore_settings#30):
+  `Settings.ns(:d).nokey`, `get(key, kind:, default:)` and `<key>_enabled?` return `""`, the
+  default processed by its kind, or `true`, without inserting a row. Rows are written only by
+  setters, `set` and `[]=`. A host or ATOM that seeded a key by reading it must write it instead:
+  `Thecore::Seed.save_setting(ns, key, nil)` (thecore_auth_commons) no longer creates the row on a
+  fresh database; existing rows are unaffected.
+- The `html`, `code` and `simple_format_raw` kinds are removed (SET-040, thecore_settings#41): they
+  returned markup unchanged and html-safe. A leftover row is invalid on `kind` and reads `nil`.
+  thecore_ui_rails_admin 3.10.1 drops their editors and requires this version.
+- Stricter validation: a nil or blank key is invalid (SET-027, #35); an integer setting refuses
+  decimals (SET-031, #36); a boolean setting must be `"true"` or `"false"` (SET-032, #37).
+
+Fixed:
+
+- Refused YAML (disallowed class, alias, object tag) is "Value Incorrect YAML" and reads `nil`,
+  instead of raising (SET-033, #38).
+- A colour setting refuses what is not a hex colour, `#` allowed (SET-036, #39): the check added no
+  error since Rails 6.1.
+- An unparseable url or domain is a validation error instead of raising (SET-037, #40).
+- A non-String value with `kind: "yaml"` is stored as its YAML (SET-023, #32).
+- A create conflict writes to the row of its own namespace, not one with the same key elsewhere
+  (SET-024, #33).
+- `ActionController::API` requests end with no memoized namespace, like `ActionController::Base`
+  ones (SET-057, #45).
+- A blank save keeps a secret of any kind, integer and boolean included (SET-047, #26).
+- `inspect` shows a secret's value as `[FILTERED]` (SET-048, #27).
+- Re-running the create migration is a no-op (SET-060, #48).
+
 ## 3.6.0 (2026-12-11)
 
 Breaking for code outside release/3 (no release/3 host or ATOM uses any of it; hosts seed with

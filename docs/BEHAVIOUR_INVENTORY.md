@@ -1,6 +1,6 @@
 # Behaviour inventory: thecore_settings
 
-- **ATOM**: thecore_settings, release line 3 (3.6.0)
+- **ATOM**: thecore_settings, release line 3 (3.7.0)
 - **Last full audit**: 2026-12-11 (3.5.0)
 - **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Engine hooks](#engine-hooks)
 
