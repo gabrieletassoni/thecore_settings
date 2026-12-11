@@ -47,6 +47,21 @@ class EngineHooksTest < ActiveSupport::TestCase
     assert_empty Settings.namespaces
   end
 
+  test 'SET-057 a request refused by a before_action leaves the next request fresh' do
+    Settings.ns(:m).load!
+    refusing = Class.new(ActionController::API) do
+      before_action { Settings.ns(:x).load! && head(:unauthorized) }
+      def index = head(:ok)
+    end
+    seen = nil
+    probe = Class.new(ActionController::API) { define_method(:index) { (seen = Settings.namespaces.keys) && head(:ok) } }
+
+    refusing.action(:index).call(Rack::MockRequest.env_for('/'))
+    probe.action(:index).call(Rack::MockRequest.env_for('/'))
+
+    assert_empty seen
+  end
+
   # [name, type, null allowed, default]
   COLUMNS = [
     ['id', :integer, false, nil], ['enabled', :boolean, true, 'true'], ['kind', :string, false, 'string'],
