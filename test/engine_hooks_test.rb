@@ -42,6 +42,17 @@ class EngineHooksTest < ActiveSupport::TestCase
     assert_equal COLUMNS, columns
     assert_equal [[['key'], false], [%w[ns key], true]], indexes
   end
+
+  test 'SET-060 re-running the create migration on an existing table changes nothing' do
+    require File.join(ENGINE_MIGRATIONS, '20161227101955_create_thecore_settings.rb')
+    ThecoreSettings::Setting.create!(ns: 'rerun', key: 'kept', raw: 'v')
+
+    ActiveRecord::Migration.suppress_messages { CreateThecoreSettings.new.migrate(:up) }
+
+    connection = ActiveRecord::Base.connection
+    assert_equal 2, connection.indexes('thecore_settings').size
+    assert_equal 'v', ThecoreSettings::Setting.find_by!(ns: 'rerun', key: 'kept').raw
+  end
 end
 
 # SET-058: what happens when a host boots, run in a separate process of the Dummy app.

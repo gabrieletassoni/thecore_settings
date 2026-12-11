@@ -323,7 +323,7 @@ the model without Rails (dead: `rails` is a dependency).
 | SET-055 | data integrity | confirmed | `test/engine_hooks_test.rb` |
 | SET-057 | host contract | disputed: [#45](https://github.com/gabrieletassoni/thecore_settings/issues/45) | |
 | SET-058 | host contract | confirmed | `test/engine_hooks_test.rb` |
-| SET-060 | data integrity | disputed: [#48](https://github.com/gabrieletassoni/thecore_settings/issues/48) | |
+| SET-060 | data integrity | confirmed | `test/engine_hooks_test.rb` |
 
 **SET-054 The engine's migrations join the host's.** Given a host whose root path does not match the
 engine's root, when the app boots, then the engine's `db/migrate` is appended to the host's
@@ -346,11 +346,11 @@ calls `Settings.table_exists?` and, when the table exists, reads the distinct na
 the `ns_*` scopes (SET-043); `ActiveRecord::NoDatabaseError` is treated as no table, and other
 connection errors are not rescued.
 
-**SET-060 Re-running the create migration.** *Today*: given the `thecore_settings` table and its
-indexes, when the create migration runs again, then `create_table ... if_not_exists: true` skips the
-table but `add_index` raises `ActiveRecord::StatementInvalid` (`PG::DuplicateTable: relation
-"index_thecore_settings_on_key" already exists`). *Intended* (maintainer, 2026-12-11): a re-run on an
-existing table is a no-op; the indexes are `if_not_exists` too ([#48](https://github.com/gabrieletassoni/thecore_settings/issues/48)).
+**SET-060 Re-running the create migration.** Given the `thecore_settings` table, its indexes and its
+rows, when the create migration runs again, then nothing changes: `create_table` and both
+`add_index` are `if_not_exists: true`, so the two indexes and the rows stay as they were. Fixed in
+3.7.0 ([#48](https://github.com/gabrieletassoni/thecore_settings/issues/48)): before it, `add_index`
+raised `ActiveRecord::StatementInvalid` (`PG::DuplicateTable`).
 
 ## Optional integrations
 

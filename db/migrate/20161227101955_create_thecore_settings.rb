@@ -10,7 +10,7 @@ class CreateThecoreSettings < ActiveRecord::Migration[7.0]
       t.timestamps
     end
 
-    add_index :thecore_settings, :key
-    add_index :thecore_settings, [:ns, :key], unique: true
+    add_index :thecore_settings, :key, if_not_exists: true
+    add_index :thecore_settings, [:ns, :key], unique: true, if_not_exists: true
   end
 end
