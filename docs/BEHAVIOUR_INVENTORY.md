@@ -24,8 +24,7 @@ they were removed in 3.6.0.
 ## Settings DSL
 
 The `Settings` class (`lib/thecore_settings/settings.rb`), the per-namespace object it returns
-(`ThecoreSettings::Namespaced`, `lib/thecore_settings/namespaced.rb`), and
-`ThecoreSettings::PersistenceException` (`lib/thecore_settings.rb`). Entry points: `Settings.ns(name)`,
+(`ThecoreSettings::Namespaced`, `lib/thecore_settings/namespaced.rb`). Entry points: `Settings.ns(name)`,
 `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (method_missing), `Settings.get` /
 `set` / `unload!` / `destroy_all!` / `table_exists?` / `root_file_path`, and on a namespace `get`,
 `set`, `[]`, `[]=`, `enabled?`, `load!`, `unload!`, `destroy!`, `destroy_all!`. The default namespace
@@ -43,7 +42,7 @@ on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/2
 | SET-014 | other | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | |
 | SET-015 | host contract | confirmed | `test/settings_dsl_test.rb` |
 | SET-021 | other | confirmed |  |
-| SET-022 | data integrity | disputed: [#31](https://github.com/gabrieletassoni/thecore_settings/issues/31) | existing, not id-named: `test/settings_test.rb` |
+| SET-022 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-023 | data integrity | disputed: [#32](https://github.com/gabrieletassoni/thecore_settings/issues/32) | existing, not id-named: `test/settings_test.rb` |
 | SET-024 | data integrity | disputed: [#33](https://github.com/gabrieletassoni/thecore_settings/issues/33) | |
 | SET-025 | data integrity | confirmed | `test/settings_dsl_test.rb` |
@@ -77,17 +76,19 @@ until `Settings.unload!`, and `"new"` after it.
 when `Settings.get(:gk, ns: "gns")` is called, then it returns the row with `raw: "gv"`;
 `Settings.set` returns the `ThecoreSettings::Setting`.
 
-**SET-022 Invalid values.** *Today*: given no `bad/count`, when `Settings.ns(:bad).set(:count, "abc", kind:
-"integer")` runs, then it raises `ThecoreSettings::PersistenceException` ("Value is not a number")
-and stores nothing; an invalid email raises the same exception. On an existing valid `integer` row,
-setting `"abc"` raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a number").
-An unknown option (`foo: 1`, or `type:` on a namespace's `set`) raises
-`ActiveModel::UnknownAttributeError`. `PersistenceException` is not a `StandardError`. *Intended* (maintainer, 2026-12-11): create and update both raise `ActiveRecord::RecordInvalid`; `ThecoreSettings::PersistenceException` is removed ([#31](https://github.com/gabrieletassoni/thecore_settings/issues/31)).
+**SET-022 Invalid values.** Given no `bad/count`, when `Settings.ns(:bad).set(:count, "abc", kind:
+"integer")` runs, then it raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a
+number"), which a plain `rescue => e` catches, and stores nothing; an invalid email raises the same.
+On an existing valid `integer` row (`"5"`), setting `"abc"` raises the same `ActiveRecord::RecordInvalid`
+and `raw` stays `"5"`. An unknown option (`foo: 1`, or `type:` on a namespace's `set`) raises
+`ActiveModel::UnknownAttributeError`. Fixed in 3.6.0 ([#31](https://github.com/gabrieletassoni/thecore_settings/issues/31)):
+before it, a create raised `ThecoreSettings::PersistenceException`, an `Exception` that a plain
+`rescue` missed; that class is removed.
 
 **SET-023 YAML values through the DSL.** *Today*: given `kind: "yaml"`, when `set(:ya, ["a", "b"], kind:
 "yaml")` runs, then `raw` is `["a", "b"]` (Ruby `inspect`) and the value reads back `["a", "b"]`;
 `set(:yh, {"a" => 1}, kind: "yaml")` and `Settings.set(:ty2, {"a" => 1}, ns: "s", type: "yaml")`
-raise `PersistenceException` ("Value Incorrect YAML"). *Intended* (maintainer, 2026-12-11): a non-String value with `kind: "yaml"` is stored as its `to_yaml` and reads back equal (`{"a" => 1}`); the `type:` branch goes ([#32](https://github.com/gabrieletassoni/thecore_settings/issues/32)).
+raise `ActiveRecord::RecordInvalid` ("Validation failed: Value Incorrect YAML"). *Intended* (maintainer, 2026-12-11): a non-String value with `kind: "yaml"` is stored as its `to_yaml` and reads back equal (`{"a" => 1}`); the `type:` branch goes ([#32](https://github.com/gabrieletassoni/thecore_settings/issues/32)).
 
 **SET-024 A create conflict picks another namespace.** *Today*: given namespace `c` already loaded, then rows
 `other/dup = "OTHER"` and `c/dup = "MINE"` created outside the DSL, when `Settings.ns(:c).set(:dup,

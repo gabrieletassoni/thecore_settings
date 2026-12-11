@@ -6,9 +6,6 @@ module ThecoreSettings
   end
   cattr_accessor :scrubber
 
-  class PersistenceException < Exception
-  end
-
   autoload :Namespaced,        "thecore_settings/namespaced"
   autoload :Processing,        "thecore_settings/processing"
   autoload :Validation,        "thecore_settings/validation"

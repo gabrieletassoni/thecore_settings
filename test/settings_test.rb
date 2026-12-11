@@ -21,11 +21,4 @@ class SettingsTest < ActiveSupport::TestCase
     assert_equal true, ns.active
     assert_equal ["a", "b"], ns.hosts
   end
-
-  test "an invalid value is refused and not stored" do
-    assert_raises(ThecoreSettings::PersistenceException) { Settings.ns(:bad).set(:count, "abc", kind: "integer") }
-    assert_raises(ThecoreSettings::PersistenceException) { Settings.ns(:bad).set(:to, "not an email", kind: "email") }
-
-    assert_not ThecoreSettings::Setting.exists?(ns: "bad")
-  end
 end
