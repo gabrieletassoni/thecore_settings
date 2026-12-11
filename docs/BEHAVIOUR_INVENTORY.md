@@ -264,7 +264,7 @@ RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-001 | security | disputed: [#21](https://github.com/gabrieletassoni/thecore_settings/issues/21) | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-001 | security | confirmed | `test/secret_settings_test.rb` |
 | SET-002 | data integrity | confirmed | `test/secret_settings_test.rb` |
 | SET-003 | data integrity | confirmed | `test/secret_settings_test.rb` |
 | SET-004 | data integrity | confirmed | `test/secret_settings_test.rb` |
@@ -274,14 +274,16 @@ RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 | SET-047 | data integrity | disputed: [#26](https://github.com/gabrieletassoni/thecore_settings/issues/26) | |
 | SET-048 | security | disputed: [#27](https://github.com/gabrieletassoni/thecore_settings/issues/27) | |
 
-**SET-001 Which keys are secret.** *Today*: given a setting key (the namespace is ignored), when
-`Setting.secret_key?(key)` is called, then it is `true` when the whole key, or its last
-underscore-separated part, is `password`, `passwd`, `secret`, `private_key`, `api_key` or `token`,
-case-insensitively: `password`, `PASSWORD`, `:password`, `smtp_password`, `passwd`, `client_secret`,
-`vapid_private_key`, `api_key`, `access_token` → `true`; `secret_key`, `access_key`, `public_key`,
-`token_expiry`, `password_confirmation`, `passwords`, `user_name`, `smtp.password`, `nil` → `false`. So `secret_key`, `access_key` and every other `*_key` are
-serialized in clear. *Intended* (maintainer, 2026-11-30,
-re-confirmed 2026-12-11): every `*_key` except `public_key` is secret too ([#21](https://github.com/gabrieletassoni/thecore_settings/issues/21)).
+**SET-001 Which keys are secret.** Given a setting key (the namespace is ignored), when
+`Setting.secret_key?(key)` is called, then it is `true`, case-insensitively, when the whole key, or
+its last underscore-separated part, is `password`, `passwd`, `secret` or `token`, or when the key
+ends in `_key` and is neither `public_key` nor `*_public_key`: `password`, `PASSWORD`, `:password`,
+`smtp_password`, `passwd`, `client_secret`, `access_token`, `api_key`, `vapid_private_key`,
+`secret_key`, `access_key`, `aws_secret_access_key` → `true`; `public_key`, `vapid_public_key`,
+`key`, `keys`, `key_id`, `token_expiry`, `password_confirmation`, `passwords`, `user_name`,
+`smtp.password`, `nil` → `false`. Fixed in 3.5.1 ([#21](https://github.com/gabrieletassoni/thecore_settings/issues/21)):
+before it, `secret_key`, `access_key` and every other `*_key` but `private_key` and `api_key` were
+serialized in clear.
 
 **SET-002 A blank save keeps a secret.** Given a stored `smtp/password = "s3cret"`, when it is saved
 with `raw` `""` or `nil` (`update!`, or `Settings.ns(:smtp).password = ""`), then the stored value

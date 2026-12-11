@@ -25,7 +25,8 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
   process (Sidekiq) doesn't see an admin's later edit.
 - Host apps seed their defaults with `find_or_create_by!` in their own `db/seeds.rb`.
 - **Secret settings are write-only** (3.1.0, host ADR 0046 point 10): a key matching
-  `Setting::SECRET_KEY` (`password`, `*_password`, `private_key`, `*_secret`, `*_token`, `api_key`, ...)
+  `Setting::SECRET_KEY` (`password`, `*_password`, `*_secret`, `*_token`, every `*_key` but
+  `public_key` / `*_public_key`, ...; SET-001)
   is read by code through `raw` as usual, but `serializable_hash` nulls `raw` (and drops `methods:`),
   RailsAdmin (whose Setting config lives in thecore_ui_rails_admin since 3.5.0, thecore ADR 0014
   kind A) masks it in list/export and edits it in an empty password field, and a blank save

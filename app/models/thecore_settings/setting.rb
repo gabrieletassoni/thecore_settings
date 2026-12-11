@@ -15,8 +15,10 @@ module ThecoreSettings
     include ThecoreSettings::Validation
 
     # A key that names a secret (smtp.password, sql.password, the SMB shares' password,
-    # vapid.private_key, ...): the whole key or its last underscore-separated part.
-    SECRET_KEY = /(\A|_)(password|passwd|secret|private_key|api_key|token)\z/i
+    # vapid.private_key, s3.secret_key, ...): the whole key or its last underscore-separated part
+    # is password, passwd, secret or token, or the key ends in _key and is not (*_)public_key
+    # (SET-001, thecore_settings#21).
+    SECRET_KEY = /(\A|_)(password|passwd|secret|token)\z|(?<!\Apublic|_public)_key\z/i
 
     def self.secret_key?(key)
       SECRET_KEY.match?(key.to_s)
