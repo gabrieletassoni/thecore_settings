@@ -13,10 +13,9 @@ module ThecoreSettings
     initializer 'ThecoreSettings.install_after_action' do |app|
       require File.dirname(__FILE__) + '/../../app/models/thecore_settings/setting.rb'
 
-      if defined?(ActionController) and defined?(ActionController::Base)
-        ActionController::Base.class_eval do
-          after_action { Settings.unload! }
-        end
+      # Every Rails request, HTML or API, starts with no memoized namespace (SET-057).
+      %i[action_controller_base action_controller_api].each do |hook|
+        ActiveSupport.on_load(hook) { after_action { Settings.unload! } }
       end
     end
   end

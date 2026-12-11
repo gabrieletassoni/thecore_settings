@@ -333,7 +333,7 @@ the model without Rails (dead: `rails` is a dependency).
 | --- | --- | --- | --- |
 | SET-054 | host contract | confirmed | `test/engine_hooks_test.rb` |
 | SET-055 | data integrity | confirmed | `test/engine_hooks_test.rb` |
-| SET-057 | host contract | disputed: [#45](https://github.com/gabrieletassoni/thecore_settings/issues/45) | |
+| SET-057 | host contract | confirmed | `test/engine_hooks_test.rb` |
 | SET-058 | host contract | confirmed | `test/engine_hooks_test.rb` |
 | SET-060 | data integrity | confirmed | `test/engine_hooks_test.rb` |
 
@@ -348,9 +348,13 @@ default `true`), `kind` (string, not null, default `"string"`), `ns` (string, de
 (string, not null), `raw` (text), `label` (string) and timestamps, an index on `key` and a unique index
 on `(ns, key)`. A re-run of the create migration is SET-060.
 
-**SET-057 Each Rails request starts fresh.** *Today*: given namespaces `d`, `c` and `m` memoized, when any
-`ActionController::Base` action finishes, then `Settings.unload!` runs and no namespace is
-memoized. An `ActionController::API` action does not: the memo (`m`) survives the request. *Intended* (maintainer, 2026-12-11): the same `after_action` is installed on `ActionController::API`, so every Rails request starts with no memoized namespace ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)).
+**SET-057 Each Rails request starts fresh.** Given namespaces `d`, `c` and `m` memoized, when any
+`ActionController::Base` or `ActionController::API` action finishes (model_driven_api's `Api::V2::*`
+controllers are API ones), then `Settings.unload!` runs and no namespace is memoized. The
+`after_action` is installed through the `action_controller_base` and `action_controller_api` load
+hooks. Fixed in 3.7.0 ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)): before
+it, only `ActionController::Base` had it, so after an API action the memo survived until the
+process restarted.
 
 **SET-058 The model loads at boot and queries the table.** (read-only for the connection-error case)
 Given the app boots, when `ThecoreSettings.install_after_action` runs, then it loads the model, which
@@ -390,9 +394,7 @@ and the SPOT builders).
 gemspec's closure. Not integrations (Rails, Ruby standard library or gemspec dependencies):
 `defined?(Rails::Html::WhiteListSanitizer)` (`lib/thecore_settings.rb:4`, rails-html-sanitizer via
 Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:22`), `defined?(Rails)` in
-`Settings.root_file_path` and `require_rails`, `defined?(ActionController::Base)`
-(`lib/thecore_settings/engine.rb:16`), and
-the `LoadError` rescues of `require_sanitize`, `require_validates_email_format_of` and
+`Settings.root_file_path` and `require_rails`, and the `LoadError` rescues of `require_sanitize`, `require_validates_email_format_of` and
 `require_addressable` (`require_helpers.rb`), whose gems are all in the gemspec. No gem is used without
 being in the gemspec.
 
