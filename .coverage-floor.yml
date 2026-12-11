@@ -6,6 +6,8 @@
 # when the Secret settings seam landed (SET-002..SET-010, thecore_settings#28), and to the CI measure
 # of b5572b4 (73.08% / 52.38%) when the Settings DSL seam landed (SET-011..SET-025, thecore_settings#34),
 # and to the CI measure of dd87e72 (80.12% / 66.66%) when the Setting model seam landed (thecore_settings#43),
-# and to the CI measure of cabb5f8 (81.15% / 68.02%) when the Engine hooks seam landed (thecore_settings#47).
-line: 81.1
-branch: 68.0
+# and to the CI measure of cabb5f8 (81.15% / 68.02%) when the Engine hooks seam landed (thecore_settings#47),
+# and to the CI measure of 3aee6fb (92.68% / 81.90%) when 3.6.0 and 3.7.0 removed the unused code and
+# fixed every disputed entry (no disputed entry left).
+line: 92.6
+branch: 81.9
