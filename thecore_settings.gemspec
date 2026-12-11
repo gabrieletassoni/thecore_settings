@@ -25,8 +25,6 @@ Gem::Specification.new do |spec|
   # The Rails line of the ATOM CI line atom-ci/v3 (thecore ADR 0012): the only line this gem is
   # tested on. The upper bound stays because ATOMs commit no Gemfile.lock.
   spec.add_dependency "rails", ">= 8.1", "< 8.2"
-  # https://github.com/dtao/safe_yaml
-  spec.add_dependency "safe_yaml", "~> 1.0"
   # https://github.com/rgrove/sanitize
   spec.add_dependency "sanitize", "~> 7.0"
   # https://github.com/validates-email-format-of/validates_email_format_of

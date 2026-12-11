@@ -50,13 +50,11 @@ module ThecoreSettings
 
       def add_yaml_validator(base)
         base.validate if: :yaml_kind? do
-          require_safe_yaml do
-            unless raw.blank?
-              begin
-                YAML.safe_load(raw)
-              rescue Psych::SyntaxError => e
-                errors.add(:raw, I18n.t('admin.settings.yaml_invalid'))
-              end
+          unless raw.blank?
+            begin
+              Psych.safe_load(raw)
+            rescue Psych::SyntaxError => e
+              errors.add(:raw, I18n.t('admin.settings.yaml_invalid'))
             end
           end
         end

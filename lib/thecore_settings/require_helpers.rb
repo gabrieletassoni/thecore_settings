@@ -11,18 +11,6 @@ module ThecoreSettings
   module RequireHelpers
     private
 
-    def require_safe_yaml
-      begin
-        # safe_yaml/load, not safe_yaml: the latter redefines YAML.load_file for the whole
-        # process, which breaks I18n's locale loading and every YAML.load_file(path, **options).
-        require 'safe_yaml/load'
-        yield
-      rescue LoadError => e
-        e.message << " [thecore_settings] Please add gem 'safe_yaml' to your Gemfile to use yaml settings"
-        raise e
-      end
-    end
-
     def require_sanitize
       begin
         require 'sanitize'

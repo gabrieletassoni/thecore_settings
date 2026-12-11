@@ -222,8 +222,8 @@ require Rails, please add this gem after Rails in your Gemfile"). With Rails 8.1
 scrubber is a `Rails::HTML4::SafeListSanitizer`.
 
 **SET-045 Saving YAML leaves YAML alone.** Given a `yaml` setting saved, when the process later calls
-`YAML.load_file(path, symbolize_names: true)`, then it works (the gem requires `safe_yaml/load`, not
-`safe_yaml`, which would redefine `YAML.load_file` and break I18n).
+`YAML.load_file(path, symbolize_names: true)`, then it works (the gem parses through `Psych.safe_load`
+only and never redefines `YAML.load_file`, which would break I18n).
 
 **SET-046 Localized messages.** Given the engine loaded, when a validation fails, then the message
 comes from `admin.settings.*` in `en`, `it`, `pt-BR` or `ru` (`yaml_invalid`: "Incorrect YAML", "YAML
@@ -367,14 +367,18 @@ and the SPOT builders).
 **Full audit 2026-12-11**: the seams drafted above have no guard on a constant outside the
 gemspec's closure. Not integrations (Rails, Ruby standard library or gemspec dependencies):
 `defined?(Rails::Html::WhiteListSanitizer)` (`lib/thecore_settings.rb:4`, rails-html-sanitizer via
-Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:58`), `defined?(Rails)` in
+Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:22`), `defined?(Rails)` in
 `Settings.root_file_path` and `require_rails`, `defined?(ActionController::Base)`
-(`lib/thecore_settings/engine.rb:20`), `defined?(Psych)` (`lib/thecore_settings.rb:24`,
-`processing.rb:136`), `respond_to?('update_attributes!')` (`namespaced.rb:185`), and the `LoadError`
-rescues of `require_safe_yaml`, `require_sanitize`, `require_validates_email_format_of` and
+(`lib/thecore_settings/engine.rb:16`), `respond_to?('update_attributes!')` (`namespaced.rb:161`), and
+the `LoadError` rescues of `require_sanitize`, `require_validates_email_format_of` and
 `require_addressable` (`require_helpers.rb`), whose gems are all in the gemspec. No gem is used without
-being in the gemspec. `safe_yaml` is in the gemspec but nothing calls it: the maintainer decided on
-2026-12-11 to drop it ([#42](https://github.com/gabrieletassoni/thecore_settings/issues/42)).
+being in the gemspec.
+
+**Settled** (2026-12-11, maintainer decision, [#42](https://github.com/gabrieletassoni/thecore_settings/issues/42)):
+`safe_yaml` was a gemspec dependency nothing called (`require_safe_yaml` required `safe_yaml/load` and
+then used Psych's `YAML.safe_load`). It was removed in 3.6.0 with `require_safe_yaml` and the
+`defined?(Psych)` fallback: YAML goes through `Psych.safe_load` only. SET-045 guards that
+`YAML.load_file` with options keeps working.
 
 **Settled** (2026-12-05, maintainer decision, thecore_settings#25 follow-up): `shrine` and
 `geocoder` were runtime dependencies this gem never required, so the `file`, `image` and `address`
