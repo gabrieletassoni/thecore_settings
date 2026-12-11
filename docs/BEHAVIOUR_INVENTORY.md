@@ -140,7 +140,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-037 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-038 | other | confirmed |  |
 | SET-039 | security | confirmed | `test/setting_model_test.rb` |
-| SET-040 | security | disputed: [#41](https://github.com/gabrieletassoni/thecore_settings/issues/41) | |
+| SET-040 | security | confirmed | `test/setting_model_test.rb` |
 | SET-041 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-042 | other | confirmed | |
 | SET-043 | other | confirmed | |
@@ -149,10 +149,10 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-046 | other | confirmed | |
 
 **SET-026 Kinds.** Given the gem loaded, when `ThecoreSettings.kinds` is called, then it returns
-exactly `string, text, integer, float, boolean, html, code, sanitized, yaml, email, url, domain, color,
-strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw, json` in that order;
-`ThecoreSettings.types` is the same list; each kind has `<kind>_kind?` and `<kind>_type?`; `file`,
-`image`, `address`, `phone` and `phones` are not kinds.
+exactly `string, text, integer, float, boolean, sanitized, yaml, email, url, domain, color,
+strip_tags, sanitize, sanitize_code, simple_format, json` in that order; `ThecoreSettings.types` is
+the same list; each kind has `<kind>_kind?` and `<kind>_type?`; `file`, `image`, `address`, `phone`,
+`phones`, `html`, `code` and `simple_format_raw` are not kinds.
 
 **SET-027 New row defaults and the key column.** Given `Setting.new(key: "z")`, then `kind` is
 `"string"`, `ns` is `"main"` and `enabled` is `true`. An explicit `ns: nil` is stored as `nil`.
@@ -163,15 +163,15 @@ before it, a nil key raised `ActiveRecord::NotNullViolation` and a blank key was
 **SET-028 One row per namespace and key.** Given `m/u`, when another `m/u` is created, then it is
 invalid with "Key has already been taken"; `m/U` is a different key and is saved.
 
-**SET-029 Unknown and removed kinds.** Given `kind: "nope"` (or a removed kind such as `"file"` or
-`"phone"`), when validated, then it is invalid on `kind` (`:inclusion`); a leftover row of such a kind
+**SET-029 Unknown and removed kinds.** Given `kind: "nope"` (or a removed kind such as `"file"`,
+`"phone"` or `"html"`), when validated, then it is invalid on `kind` (`:inclusion`); a leftover row of such a kind
 reads `value` and `to_s` as `nil` and prints `[thecore_settings] Unknown field kind: <kind>` to
 stdout, without raising.
 
 **SET-030 Blank values per kind.** Given `raw: ""`, when the row is validated, then `raw` becomes
 `"0"` for `integer` and `float`, `"false"` for `boolean`, `nil` for `yaml` and `json`, and stays `""`
 otherwise; `value` is `0`, `0.0`, `false`, `nil`, `nil` respectively, `""` as an html-safe string for
-`html, code, sanitized, strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw`, and
+`sanitized, strip_tags, sanitize, sanitize_code, simple_format`, and
 `""` for `string, text, email, url, domain, color`.
 
 **SET-031 Numbers.** Given `kind: "integer"`, when `raw` is `"12"` or `" 12 "`, then it is valid and
@@ -222,10 +222,15 @@ href="javascript:x" onclick="y">l</a>`, when it is saved, then `raw` becomes `<b
 for `sanitize` and `sanitize_code` (Rails safe list), `hialert(1)l` for `strip_tags`, and
 `<b>hi</b><a>l</a>` for `sanitized` (Sanitize RELAXED); each reads back html-safe.
 
-**SET-040 HTML returned as stored.** *Today*: given the same `raw`, when it is saved as `html` or `code`, then
-`raw` and `value` keep the `<script>`, `javascript:` and `onclick` unchanged and `value` is html-safe;
-`text` keeps it too but is not html-safe. `simple_format` keeps `raw` and reads `<p><b>hi</b>alert(1)<a>l</a></p>\n\n<p>line2</p>`
-(sanitized at read); `simple_format_raw` reads the unsanitized markup inside `<p>` tags, html-safe. *Intended* (maintainer, 2026-12-11): drop the `html`, `code` and `simple_format_raw` kinds (a leftover row behaves as in SET-029, and SET-026 / SET-030 lose them in the same commit); `text` and `simple_format` stay as described ([#41](https://github.com/gabrieletassoni/thecore_settings/issues/41)).
+**SET-040 Markup kinds that stay.** Given `raw` `<b>hi</b><script>alert(1)</script><a
+href="javascript:x" onclick="y">l</a>`, when it is saved as `text`, then `raw` and `value` keep it
+unchanged and `value` is not html-safe. Saved as `simple_format` with `"\n\nline2"` appended, `raw`
+keeps it and `value` is sanitized at read: `<p><b>hi</b>alert(1)<a>l</a></p>\n\n<p>line2</p>`,
+html-safe. Removed in 3.7.0 ([#41](https://github.com/gabrieletassoni/thecore_settings/issues/41)):
+the `html`, `code` and `simple_format_raw` kinds, which returned that markup unchanged and
+html-safe (`<script>`, `javascript:` and `onclick` included). A leftover row of those kinds behaves as
+in SET-029; no release/3 host or ATOM defined or stored one (checked 2026-12-11: code, seeds and the
+11 Labs databases).
 
 **SET-041 Disabled rows.** Given `kind: "integer", raw: "5", enabled: false`, when read, then `value`
 is `0`, `blank?` is `true` and `to_s` is `"5"`. `enabled: nil` counts as disabled (`enabled?` is
@@ -242,7 +247,7 @@ namespace already in the table; none when the table is empty or missing.
 
 **SET-044 The HTML scrubber must exist.** Given `ThecoreSettings.scrubber` is `nil` (the gem was
 required before `rails-html-sanitizer`), when a `sanitize`, `sanitize_code` or `strip_tags` row is
-saved, or a `simple_format` / `simple_format_raw` row is read, then it raises
+saved, or a `simple_format` row is read, then it raises
 `ThecoreSettings::NoRailsError` ("[thecore_settings] sanitize, simple_format and strip_tags types
 require Rails, please add this gem after Rails in your Gemfile"). With Rails 8.1 loaded first, the
 scrubber is a `Rails::HTML4::SafeListSanitizer`.

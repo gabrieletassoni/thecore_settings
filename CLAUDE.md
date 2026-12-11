@@ -14,7 +14,7 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 |---|---|
 | `app/models/thecore_settings/setting.rb` | `ThecoreSettings::Setting`, one row per `(ns, key)` with a typed `raw` value |
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
-| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, color, url, …; no file, image or address since 3.3.0, no phone or phones since 3.4.0), parsing and validation |
+| `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, color, url, …; no file, image or address since 3.3.0, no phone or phones since 3.4.0, no html, code or simple_format_raw since 3.7.0), parsing and validation |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
 | `db/migrate/` | Creates the table |
 

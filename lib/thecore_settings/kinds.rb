@@ -6,8 +6,6 @@ module ThecoreSettings
       'integer',
       'float',
       'boolean',
-      'html',
-      'code',
       'sanitized',
       'yaml',
       'email',
@@ -18,7 +16,6 @@ module ThecoreSettings
       'sanitize',
       'sanitize_code',
       'simple_format',
-      'simple_format_raw',
       'json',
     ]
   end

@@ -14,11 +14,11 @@ module ThecoreSettings
     end
 
     def html_kind?
-      ['html', 'code', 'sanitize', 'sanitize_code', 'strip_tags', 'simple_format', 'simple_format_raw', 'sanitized'].include? kind
+      ['sanitize', 'sanitize_code', 'strip_tags', 'simple_format', 'sanitized'].include? kind
     end
 
     def preprocessed_kind?
-      ['sanitize', 'sanitize_code', 'strip_tags', 'simple_format', 'simple_format_raw', 'sanitized'].include? kind
+      ['sanitize', 'sanitize_code', 'strip_tags', 'simple_format', 'sanitized'].include? kind
     end
 
     alias_method :text_type?, :text_kind?
@@ -55,9 +55,6 @@ module ThecoreSettings
       case kind
         # just to raise error if not in rails
         when 'simple_format'
-          require_rails do
-          end
-        when 'simple_format_raw'
           require_rails do
           end
         when 'strip_tags'
@@ -108,10 +105,6 @@ module ThecoreSettings
         when 'simple_format'
           require_rails do
             text = ActionController::Base.helpers.simple_format(text)
-          end
-        when 'simple_format_raw'
-          require_rails do
-            text = ActionController::Base.helpers.simple_format(text, {}, sanitize: false)
           end
       end
       text
