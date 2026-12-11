@@ -138,52 +138,27 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-026 | host contract | proposed | existing, not id-named: `test/setting_kinds_test.rb` |
-| SET-027 | data integrity | proposed | |
-| SET-028 | data integrity | proposed | |
-| SET-029 | data integrity | proposed | existing, not id-named: `test/setting_kinds_test.rb`, `test/settings_test.rb` |
-| SET-030 | data integrity | proposed |  |
-| SET-031 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-032 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-033 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-034 | security | proposed |  |
-| SET-035 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-036 | data integrity | proposed | |
-| SET-037 | data integrity | proposed | |
-| SET-038 | other | proposed |  |
-| SET-039 | security | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-040 | security | proposed | |
-| SET-041 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-042 | other | proposed | |
-| SET-043 | other | proposed | |
-| SET-044 | host contract | proposed | |
-| SET-045 | host contract | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-046 | other | proposed | |
-
-**Open questions**
-
-1. **SET-027 key presence.** A `nil` key reaches the database (`ActiveRecord::NotNullViolation`) and
-   `""` is accepted. Options: keep / add `validates :key, presence: true`.
-2. **SET-031 `integer` accepts decimals.** `"12.5"` is valid and reads `12`. Options: keep / change:
-   `only_integer: true`.
-3. **SET-032 `boolean` accepts any text.** Only `"true"` reads `true`; `"TRUE"`, `"1"`, `"yes"` are
-   valid and read `false`. Options: keep / change: accept only `"true"` and `"false"` / change: read
-   with `ActiveModel::Type::Boolean`.
-4. **SET-033 YAML outside the safe types raises.** A Date, Symbol, alias or Ruby object tag raises
-   `Psych::DisallowedClass` or `Psych::AliasesNotEnabled` out of `valid?` and out of `value`, instead
-   of a validation error. Options: keep (refusing object tags is the point) / change: a validation
-   error "Value Incorrect YAML" for every one / change: permit `Date` and `Time` too.
-5. **SET-036 colour validation does nothing.** `HexColorValidator` appends to `errors[:raw]`,
-   which Rails ≥ 6.1 ignores, so `"zzz"` is valid; its pattern also refuses `#fff`. Options: fix
-   (`errors.add`, accept an optional `#`, anchor with `\A…\z`) / drop the check.
-6. **SET-037 an unparseable URL raises.** `"ht tp://%%%"` raises `Addressable::URI::InvalidURIError`
-   out of `valid?`. Options: keep / change: a validation error on `raw`.
-7. **SET-040 `html`, `code` and `simple_format_raw` are not sanitized.** They return `<script>`
-   and `javascript:` links unchanged and `html_safe`. Options: keep (an admin's input is trusted) /
-   change: sanitize them like `sanitize` / drop those kinds (check hosts' rows first).
-8. **`safe_yaml` is required but unused** (Optional integrations). The validator requires
-   `safe_yaml/load` and then calls Psych's `YAML.safe_load`. Options: drop the `safe_yaml`
-   dependency and `require_safe_yaml` / keep.
+| SET-026 | host contract | confirmed | existing, not id-named: `test/setting_kinds_test.rb` |
+| SET-027 | data integrity | disputed: [#35](https://github.com/gabrieletassoni/thecore_settings/issues/35) | |
+| SET-028 | data integrity | confirmed | |
+| SET-029 | data integrity | confirmed | existing, not id-named: `test/setting_kinds_test.rb`, `test/settings_test.rb` |
+| SET-030 | data integrity | confirmed |  |
+| SET-031 | data integrity | disputed: [#36](https://github.com/gabrieletassoni/thecore_settings/issues/36) | existing, not id-named: `test/settings_test.rb` |
+| SET-032 | data integrity | disputed: [#37](https://github.com/gabrieletassoni/thecore_settings/issues/37) | existing, not id-named: `test/settings_test.rb` |
+| SET-033 | data integrity | disputed: [#38](https://github.com/gabrieletassoni/thecore_settings/issues/38) | existing, not id-named: `test/settings_test.rb` |
+| SET-034 | security | confirmed |  |
+| SET-035 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-036 | data integrity | disputed: [#39](https://github.com/gabrieletassoni/thecore_settings/issues/39) | |
+| SET-037 | data integrity | disputed: [#40](https://github.com/gabrieletassoni/thecore_settings/issues/40) | |
+| SET-038 | other | confirmed |  |
+| SET-039 | security | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-040 | security | disputed: [#41](https://github.com/gabrieletassoni/thecore_settings/issues/41) | |
+| SET-041 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-042 | other | confirmed | |
+| SET-043 | other | confirmed | |
+| SET-044 | host contract | confirmed | |
+| SET-045 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-046 | other | confirmed | |
 
 **SET-026 Kinds.** Given the gem loaded, when `ThecoreSettings.kinds` is called, then it returns
 exactly `string, text, integer, float, boolean, html, code, sanitized, yaml, email, url, domain, color,
@@ -191,10 +166,10 @@ strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw, json` in 
 `ThecoreSettings.types` is the same list; each kind has `<kind>_kind?` and `<kind>_type?`; `file`,
 `image`, `address`, `phone` and `phones` are not kinds.
 
-**SET-027 New row defaults and the key column.** Given `Setting.new(key: "z")`, then `kind` is
+**SET-027 New row defaults and the key column.** *Today*: given `Setting.new(key: "z")`, then `kind` is
 `"string"`, `ns` is `"main"` and `enabled` is `true`. An explicit `ns: nil` is stored as `nil`.
 `Setting.create(ns: "m", raw: "x")` with no key raises `ActiveRecord::NotNullViolation`; `key: ""`
-is saved.
+is saved. *Intended* (maintainer, 2026-12-11): a nil or blank key is a validation error on `key`; nothing reaches the database ([#35](https://github.com/gabrieletassoni/thecore_settings/issues/35)).
 
 **SET-028 One row per namespace and key.** Given `m/u`, when another `m/u` is created, then it is
 invalid with "Key has already been taken"; `m/U` is a different key and is saved.
@@ -210,17 +185,17 @@ otherwise; `value` is `0`, `0.0`, `false`, `nil`, `nil` respectively, `""` as an
 `html, code, sanitized, strip_tags, sanitize, sanitize_code, simple_format, simple_format_raw`, and
 `""` for `string, text, email, url, domain, color`.
 
-**SET-031 Numbers.** Given `kind: "integer"`, when `raw` is `"12.5"` or `" 12 "`, then it is valid and
+**SET-031 Numbers.** *Today*: given `kind: "integer"`, when `raw` is `"12.5"` or `" 12 "`, then it is valid and
 reads `12`; `"abc"` is invalid with "Value is not a number". `kind: "float"` with `"1e3"` reads
-`1000.0`. Stored values come back typed (`"3"` → `3`, `"0.5"` → `0.5`).
+`1000.0`. Stored values come back typed (`"3"` → `3`, `"0.5"` → `0.5`). *Intended* (maintainer, 2026-12-11): integers only: `"12.5"` is invalid ("Value must be an integer"); `"12"` and `" 12 "` read `12` ([#36](https://github.com/gabrieletassoni/thecore_settings/issues/36)).
 
-**SET-032 Booleans.** Given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; any other
-text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and reads `false`.
+**SET-032 Booleans.** *Today*: given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; any other
+text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and reads `false`. *Intended* (maintainer, 2026-12-11): `raw` must be `"true"` or `"false"` (blank becomes `"false"`); any other text is a validation error on `raw` ([#37](https://github.com/gabrieletassoni/thecore_settings/issues/37)).
 
-**SET-033 YAML.** Given `kind: "yaml"`, when `raw` is `"a: 1\nb: [x]"`, then it reads `{"a" => 1, "b"
+**SET-033 YAML.** *Today*: given `kind: "yaml"`, when `raw` is `"a: 1\nb: [x]"`, then it reads `{"a" => 1, "b"
 => ["x"]}`; `"a: [1"` is invalid with "Value Incorrect YAML". `":sym"`, `"d: 2020-01-01"` and `"---
 !ruby/object:OpenStruct\na: 1"` raise `Psych::DisallowedClass` from `valid?` (and from `value`);
-`"a: &x 1\nb: *x"` raises `Psych::AliasesNotEnabled`.
+`"a: &x 1\nb: *x"` raises `Psych::AliasesNotEnabled`. *Intended* (maintainer, 2026-12-11): every refused YAML (syntax, disallowed class, alias, object tag) is the validation error "Value Incorrect YAML"; neither `valid?` nor `value` raises (a stored refused value reads `nil`) ([#38](https://github.com/gabrieletassoni/thecore_settings/issues/38)).
 
 **SET-034 JSON.** Given `kind: "json"`, when `raw` is `'{"a":[1,2]}'`, then it reads `{"a" => [1,
 2]}`; `"{a:"` is invalid with "Value Incorrect JSON"; `"[NaN]"` is valid and reads `[NaN]`;
@@ -229,14 +204,14 @@ text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and re
 **SET-035 Email.** Given `kind: "email"`, when `raw` is `"a@b.it"`, then it is valid; `"a@"` is
 invalid with "Value Incorrect email"; blank is valid.
 
-**SET-036 Colour.** Given `kind: "color"`, when `raw` is `"zzz"`, then it is valid (no error is
+**SET-036 Colour.** *Today*: given `kind: "color"`, when `raw` is `"zzz"`, then it is valid (no error is
 added). `HexColorValidator.matches?` is `true` for `"fff"`, `"ffffff"` and `"fff\nxx"`, `false` for
-`"#fff"` and `"ffff"`.
+`"#fff"` and `"ffff"`. *Intended* (maintainer, 2026-12-11): `"zzz"`, `"ffff"` and `"fff\nxx"` are invalid ("Value Incorrect color"); `"fff"`, `"#fff"`, `"ffffff"`, `"#ffffff"` and blank are valid ([#39](https://github.com/gabrieletassoni/thecore_settings/issues/39)).
 
-**SET-037 URL and domain.** Given `kind: "url"`, when `raw` is `"example.com/a?b=1"`, then it is
+**SET-037 URL and domain.** *Today*: given `kind: "url"`, when `raw` is `"example.com/a?b=1"`, then it is
 stored as `"http://example.com/a?b=1"`; `"ht tp://%%%"` raises `Addressable::URI::InvalidURIError`
 from `valid?`. Given `kind: "domain"`, `"https://www.example.com/path"` is stored as
-`"www.example.com"` and `"example.com"` as `"example.com"`.
+`"www.example.com"` and `"example.com"` as `"example.com"`. *Intended* (maintainer, 2026-12-11): an unparseable `url` or `domain` is a validation error on `raw`; nothing raises ([#40](https://github.com/gabrieletassoni/thecore_settings/issues/40)).
 
 **SET-038 Year placeholders.** Given a text kind, when `raw` is `"(c) {{year}}"`, then it reads `"(c)
 2026"` in 2026; `"(c) {{year|2020}}"` reads `"(c) 2020-2026"`; `"(c) {{year|2026}}"` reads `"(c) 2026"`.
@@ -246,10 +221,10 @@ href="javascript:x" onclick="y">l</a>`, when it is saved, then `raw` becomes `<b
 for `sanitize` and `sanitize_code` (Rails safe list), `hialert(1)l` for `strip_tags`, and
 `<b>hi</b><a>l</a>` for `sanitized` (Sanitize RELAXED); each reads back html-safe.
 
-**SET-040 HTML returned as stored.** Given the same `raw`, when it is saved as `html` or `code`, then
+**SET-040 HTML returned as stored.** *Today*: given the same `raw`, when it is saved as `html` or `code`, then
 `raw` and `value` keep the `<script>`, `javascript:` and `onclick` unchanged and `value` is html-safe;
 `text` keeps it too but is not html-safe. `simple_format` keeps `raw` and reads `<p><b>hi</b>alert(1)<a>l</a></p>\n\n<p>line2</p>`
-(sanitized at read); `simple_format_raw` reads the unsanitized markup inside `<p>` tags, html-safe.
+(sanitized at read); `simple_format_raw` reads the unsanitized markup inside `<p>` tags, html-safe. *Intended* (maintainer, 2026-12-11): drop the `html`, `code` and `simple_format_raw` kinds (a leftover row behaves as in SET-029, and SET-026 / SET-030 lose them in the same commit); `text` and `simple_format` stay as described ([#41](https://github.com/gabrieletassoni/thecore_settings/issues/41)).
 
 **SET-041 Disabled rows.** Given `kind: "integer", raw: "5", enabled: false`, when read, then `value`
 is `0`, `blank?` is `true` and `to_s` is `"5"`. `enabled: nil` counts as disabled (`enabled?` is
@@ -497,8 +472,8 @@ Rails), `Object.const_defined?('Rails')` (`lib/thecore_settings.rb:58`), `define
 `processing.rb:136`), `respond_to?('update_attributes!')` (`namespaced.rb:185`), and the `LoadError`
 rescues of `require_safe_yaml`, `require_sanitize`, `require_validates_email_format_of` and
 `require_addressable` (`require_helpers.rb`), whose gems are all in the gemspec. No gem is used without
-being in the gemspec. `safe_yaml` is in the gemspec but nothing calls it (open question 8 of Setting
-model).
+being in the gemspec. `safe_yaml` is in the gemspec but nothing calls it: the maintainer decided on
+2026-12-11 to drop it ([#42](https://github.com/gabrieletassoni/thecore_settings/issues/42)).
 
 **Settled** (2026-12-05, maintainer decision, thecore_settings#25 follow-up): `shrine` and
 `geocoder` were runtime dependencies this gem never required, so the `file`, `image` and `address`
