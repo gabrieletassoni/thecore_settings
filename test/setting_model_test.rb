@@ -260,7 +260,28 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     end
   end
 
-  DIRTY_HTML ='<b>hi</b><script>alert(1)</script><a href="javascript:x" onclick="y">l</a>'
+  test 'SET-037 a url is stored with its scheme, a domain as its host' do
+    {
+      ['url', 'example.com/a?b=1'] => 'http://example.com/a?b=1',
+      ['domain', 'https://www.example.com/path'] => 'www.example.com',
+      ['domain', 'example.com'] => 'example.com'
+    }.each do |(kind, raw), stored|
+      row = ThecoreSettings::Setting.create!(ns: 'net', key: kind + raw, kind: kind, raw: raw)
+
+      assert_equal stored, row.reload.raw, raw
+    end
+  end
+
+  test 'SET-037 an unparseable url or domain is a validation error, never an exception' do
+    %w[url domain].each do |kind|
+      row = setting(kind: kind, raw: 'ht tp://%%%')
+
+      assert_not row.valid?, kind
+      assert_equal ['Value is invalid'], row.errors.full_messages
+    end
+  end
+
+  DIRTY_HTML = '<b>hi</b><script>alert(1)</script><a href="javascript:x" onclick="y">l</a>'
 
   test 'SET-039 the cleaning kinds clean the markup when it is saved' do
     {

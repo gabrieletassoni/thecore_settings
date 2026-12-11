@@ -125,7 +125,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-034 | security | confirmed | `test/setting_model_test.rb` |
 | SET-035 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-036 | data integrity | confirmed | `test/setting_model_test.rb` |
-| SET-037 | data integrity | disputed: [#40](https://github.com/gabrieletassoni/thecore_settings/issues/40) | |
+| SET-037 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-038 | other | confirmed |  |
 | SET-039 | security | confirmed | `test/setting_model_test.rb` |
 | SET-040 | security | disputed: [#41](https://github.com/gabrieletassoni/thecore_settings/issues/41) | |
@@ -191,10 +191,12 @@ leading `#` (`"fff"`, `"#fff"`, `"ffffff"`, `"#FFFFFF"`) or blank, then it is va
 ([#39](https://github.com/gabrieletassoni/thecore_settings/issues/39)): before it, the validator
 appended to `errors[attribute]`, which Rails ≥ 6.1 ignores, so every value was valid.
 
-**SET-037 URL and domain.** *Today*: given `kind: "url"`, when `raw` is `"example.com/a?b=1"`, then it is
-stored as `"http://example.com/a?b=1"`; `"ht tp://%%%"` raises `Addressable::URI::InvalidURIError`
-from `valid?`. Given `kind: "domain"`, `"https://www.example.com/path"` is stored as
-`"www.example.com"` and `"example.com"` as `"example.com"`. *Intended* (maintainer, 2026-12-11): an unparseable `url` or `domain` is a validation error on `raw`; nothing raises ([#40](https://github.com/gabrieletassoni/thecore_settings/issues/40)).
+**SET-037 URL and domain.** Given `kind: "url"`, when `raw` is `"example.com/a?b=1"`, then it is
+stored as `"http://example.com/a?b=1"`. Given `kind: "domain"`, `"https://www.example.com/path"` is
+stored as `"www.example.com"` and `"example.com"` as `"example.com"`. An unparseable value (`"ht
+tp://%%%"`) of either kind is invalid with "Value is invalid"; nothing raises. Fixed in 3.7.0
+([#40](https://github.com/gabrieletassoni/thecore_settings/issues/40)): before it, `valid?` raised
+`Addressable::URI::InvalidURIError`.
 
 **SET-038 Year placeholders.** Given a text kind, when `raw` is `"(c) {{year}}"`, then it reads `"(c)
 2026"` in 2026; `"(c) {{year|2020}}"` reads `"(c) 2020-2026"`; `"(c) {{year|2026}}"` reads `"(c) 2026"`.
