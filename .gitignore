@@ -543,3 +543,7 @@ ASALocalRun/
 *.lock
 # rubocop: downloaded cache of the ATOM CI line base
 .rubocop-https*
+
+# Dummy app runtime files (the generators template ignores them too): tmp/ holds the generated local_secret.txt
+/test/dummy/log/*.log
+/test/dummy/tmp/
