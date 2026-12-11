@@ -55,7 +55,7 @@ module ThecoreSettings
           unless raw.blank?
             begin
               Psych.safe_load(raw)
-            rescue Psych::SyntaxError => e
+            rescue Psych::Exception
               errors.add(:raw, I18n.t('admin.settings.yaml_invalid'))
             end
           end

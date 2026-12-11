@@ -132,8 +132,11 @@ module ThecoreSettings
       text
     end
 
+    # A refused value (syntax, disallowed class, alias) reads nil; validation refuses it on save.
     def load_yaml
       Psych.safe_load(raw)
+    rescue Psych::Exception
+      nil
     end
 
     def load_json
