@@ -1,6 +1,6 @@
 # Behaviour inventory: thecore_settings
 
-- **ATOM**: thecore_settings, release line 3 (3.7.0)
+- **ATOM**: thecore_settings, release line 3 (3.7.1)
 - **Last full audit**: 2026-12-11 (3.5.0)
 - **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Engine hooks](#engine-hooks)
 
@@ -360,12 +360,16 @@ default `true`), `kind` (string, not null, default `"string"`), `ns` (string, de
 on `(ns, key)`. A re-run of the create migration is SET-060.
 
 **SET-057 Each Rails request starts fresh.** Given namespaces `d`, `c` and `m` memoized, when any
-`ActionController::Base` or `ActionController::API` action finishes (model_driven_api's `Api::V2::*`
-controllers are API ones), then `Settings.unload!` runs and no namespace is memoized. The
-`after_action` is installed through the `action_controller_base` and `action_controller_api` load
-hooks. Fixed in 3.7.0 ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)): before
-it, only `ActionController::Base` had it, so after an API action the memo survived until the
-process restarted.
+`ActionController::Base` or `ActionController::API` request starts (model_driven_api's `Api::V2::*`
+controllers are API ones), then `Settings.unload!` runs before any callback of the host, and again
+when the action finishes: no namespace is memoized. A request a `before_action` refuses (`head
+:unauthorized`) leaves the next request fresh too. Installed through the `action_controller_base`
+and `action_controller_api` load hooks (`prepend_before_action` and `after_action`). Fixed in 3.7.0
+([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)): before it, only
+`ActionController::Base` had it, so after an API action the memo survived until the process
+restarted. Fixed in 3.7.1 ([#49](https://github.com/gabrieletassoni/thecore_settings/issues/49)):
+before it, a request a `before_action` refused kept every memoized namespace (`["m", "x"]`) for the
+next request.
 
 **SET-058 The model loads at boot and queries the table.** (read-only for the connection-error case)
 Given the app boots, when `ThecoreSettings.install_after_action` runs, then it loads the model, which

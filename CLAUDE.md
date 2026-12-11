@@ -21,8 +21,9 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 ## Conventions
 
 - Read a value with `ThecoreSettings::Setting.find_by(ns:, key:)` when it must always be fresh. The
-  `Settings.ns(...)` DSL memoizes a namespace for the life of the process, so a long-running
-  process (Sidekiq) doesn't see an admin's later edit.
+  `Settings.ns(...)` DSL memoizes a namespace until `Settings.unload!`: every controller request
+  unloads at its start and at its end (SET-057), but a job or a long-running process doesn't see
+  an admin's later edit.
 - Host apps seed their defaults with `find_or_create_by!` in their own `db/seeds.rb`.
 - **Secret settings are write-only** (3.1.0, host ADR 0046 point 10): a key matching
   `Setting::SECRET_KEY` (`password`, `*_password`, `*_secret`, `*_token`, every `*_key` but
