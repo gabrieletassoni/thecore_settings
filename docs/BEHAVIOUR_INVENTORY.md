@@ -265,12 +265,12 @@ RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 | id | risk | status | test |
 | --- | --- | --- | --- |
 | SET-001 | security | disputed: [#21](https://github.com/gabrieletassoni/thecore_settings/issues/21) | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-002 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-003 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-004 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-005 | security | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-006 | host contract | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-010 | data integrity | confirmed | |
+| SET-002 | data integrity | confirmed | `test/secret_settings_test.rb` |
+| SET-003 | data integrity | confirmed | `test/secret_settings_test.rb` |
+| SET-004 | data integrity | confirmed | `test/secret_settings_test.rb` |
+| SET-005 | security | confirmed | `test/secret_settings_test.rb` |
+| SET-006 | host contract | confirmed | `test/secret_settings_test.rb` |
+| SET-010 | data integrity | confirmed | `test/secret_settings_test.rb` |
 | SET-047 | data integrity | disputed: [#26](https://github.com/gabrieletassoni/thecore_settings/issues/26) | |
 | SET-048 | security | disputed: [#27](https://github.com/gabrieletassoni/thecore_settings/issues/27) | |
 
