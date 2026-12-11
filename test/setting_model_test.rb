@@ -37,6 +37,23 @@ class SettingModelTest < ActiveSupport::TestCase
     end
   end
 
+  test 'SET-027 a new row defaults to a string in main, enabled' do
+    row = ThecoreSettings::Setting.new(key: 'z')
+
+    assert_equal ['string', 'main', true], [row.kind, row.ns, row.enabled]
+  end
+
+  test 'SET-027 a nil or blank key is a validation error and nothing reaches the database' do
+    [{}, { key: '' }].each do |key|
+      row = ThecoreSettings::Setting.create({ ns: 'm', raw: 'x' }.merge(key))
+
+      assert_not row.persisted?, key.inspect
+      assert row.errors.added?(:key, :blank), key.inspect
+      assert_equal ["Key can't be blank"], row.errors.full_messages
+    end
+    assert_not ThecoreSettings::Setting.exists?(ns: 'm')
+  end
+
   test 'SET-028 a second row with the same namespace and key is invalid' do
     ThecoreSettings::Setting.create!(ns: 'm', key: 'u')
 

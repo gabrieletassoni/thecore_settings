@@ -6,6 +6,7 @@ module ThecoreSettings
           self.raw = default_serializable_value if raw.blank?
         end
         base.before_validation :preprocess_value, if: :preprocessed_kind?
+        base.validates_presence_of :key
         base.validates_uniqueness_of :key, scope: :ns
         base.validates_inclusion_of :kind, in: ThecoreSettings.kinds
         base.validates_numericality_of :raw, if: :integer_kind?
