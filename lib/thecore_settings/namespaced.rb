@@ -2,13 +2,12 @@ module ThecoreSettings
   # we are inheriting from BasicObject so we don't get a bunch of methods from
   # Kernel or Object
   class Namespaced < BasicObject
-    attr_accessor :settings, :fallback
-    attr_reader :loaded, :mutex, :ns_mutex, :name
+    attr_accessor :settings
+    attr_reader :loaded, :mutex, :name
 
     def initialize(name)
       self.settings = {}
       @mutex = ::Mutex.new
-      @ns_mutex = ::Mutex.new
       @loaded = false
       @locked = false
       @name = name
@@ -18,7 +17,7 @@ module ThecoreSettings
       false
     end
     def inspect
-      "#<ThecoreSettings::Namespaced name: #{@name.inspect}, fallback: #{@fallback.inspect}, loaded: #{@loaded}>"
+      "#<ThecoreSettings::Namespaced name: #{@name.inspect}, loaded: #{@loaded}>"
     end
     def pretty_inspect
       inspect
@@ -49,24 +48,9 @@ module ThecoreSettings
       mutex.synchronize do
         @locked = true
         v = @settings[key]
-        if v.nil?
-          unless @fallback.nil? || @fallback == @name
-            v = ::Settings.ns(@fallback).getnc(key)
-          end
-          if v.nil?
-            v = set(key, options[:default], options)
-          end
-        end
+        v = set(key, options[:default], options) if v.nil?
         @locked = false
         v
-      end
-    end
-
-    # returns setting object
-    def getnc(key)
-      load!
-      mutex.synchronize do
-        self.settings[key]
       end
     end
 

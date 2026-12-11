@@ -6,32 +6,20 @@ class Settings < BasicObject
   @@namespaces = {}
   @@mutex = ::Mutex.new
 
-  @@ns_default = 'main'
-  @@ns_fallback = nil
-  cattr_accessor :ns_default, :ns_fallback, :namespaces
+  cattr_accessor :namespaces
 
   cattr_reader :mutex
 
   class << self
     def ns(name, options = {})
       options.symbolize_keys!
-      if name.nil? || name == @@ns_default
-        name = @@ns_default.to_s
-      else
-        name = name.to_s
-      end
+      name = (name || 'main').to_s
       if options.key?(:type)
         options[:kind] = options.delete(:type)
       end
       @@mutex.synchronize do
-        @@namespaces[name] ||= ::ThecoreSettings::Namespaced.new(name.to_s)
+        @@namespaces[name] ||= ::ThecoreSettings::Namespaced.new(name)
       end
-      fallback = options.key?(:fallback) ? options[:fallback] : @@ns_fallback
-      ::ThecoreSettings::Fallback.new(@@namespaces[name], fallback)
-    end
-
-    def get_default_ns
-      ns(nil, fallback: @@ns_fallback)
     end
 
     def table_exists?
@@ -44,8 +32,6 @@ class Settings < BasicObject
       @@mutex.synchronize do
         @@namespaces.values.map(&:unload!)
         @@namespaces = {}
-        @@ns_default = 'main'
-        @@ns_fallback = nil
       end
     end
 
@@ -76,16 +62,8 @@ class Settings < BasicObject
       ns(options[:ns], options).set(key, value, options)
     end
 
-    def save_default(key, value, options = {})
-      set(key, value, options.merge(overwrite: false))
-    end
-
-    def create_setting(key, value, options = {})
-      set(key, nil, options.merge(overwrite: false))
-    end
-
     def method_missing(*args)
-      get_default_ns.__send__(*args)
+      ns(nil).__send__(*args)
     end
   end
 end

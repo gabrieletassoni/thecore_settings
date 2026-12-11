@@ -9,7 +9,6 @@ module ThecoreSettings
   class PersistenceException < Exception
   end
 
-  autoload :Fallback,          "thecore_settings/fallback"
   autoload :Namespaced,        "thecore_settings/namespaced"
   autoload :Processing,        "thecore_settings/processing"
   autoload :Validation,        "thecore_settings/validation"
