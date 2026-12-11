@@ -1,3 +1,29 @@
+## 3.6.0 (2026-12-11)
+
+Breaking for code outside release/3 (no release/3 host or ATOM uses any of it; hosts seed with
+`find_or_create_by!` and read rows directly):
+
+- The Settings DSL keeps only its read side (thecore_settings#29): removed `Settings.save_default`,
+  `Settings.create_setting`, the `fallback:` option of `Settings.ns` with `ThecoreSettings::Fallback`,
+  `Settings.ns_fallback`, `Namespaced#getnc` and `Settings.ns_default=`. The default namespace is
+  always `"main"`; `Settings.unload!` only clears the memo.
+- The Defaults and dump seam is gone (thecore_settings#44, supersedes #22):
+  `ThecoreSettings.apply_defaults!` / `process_defaults`, `Settings.apply_defaults!`,
+  `ThecoreSettings::Dumper`, `Setting#as_yaml` (it returned secrets in clear), the rake tasks
+  `settings:require`, `settings:load`, `settings:dump` (broken) and `settings:delete`, and the
+  `overwrite:` option of `Namespaced#set`.
+- Removed `ThecoreSettings.migrate!` and the `rails_admin_settings` data migration
+  `20210825113515` (thecore_settings#46): every release/3 host already ran it; its
+  `schema_migrations` row stays and is harmless.
+- An invalid value raises `ActiveRecord::RecordInvalid` on create too, as it already did on update
+  (SET-022, thecore_settings#31). `ThecoreSettings::PersistenceException`, an `Exception` that a
+  plain `rescue` missed, is removed.
+
+Removed the unused `safe_yaml` runtime dependency (thecore_settings#42): YAML settings go through
+`Psych.safe_load` only. A host that loses `safe_yaml` from its bundle with this release also changes
+RailsAdmin's `yaml_load` (serialized fields) from `SafeYAML.load` to `YAML.safe_load`, which refuses
+Symbols and Dates: check a host that edits a serialized field in RailsAdmin before updating.
+
 ## 3.5.1 (2026-12-11)
 
 Every setting key ending in `_key` is now a Secret setting, except `public_key` and `*_public_key`
