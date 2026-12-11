@@ -245,7 +245,22 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     assert_equal ['Value Incorrect email'], row.errors.full_messages
   end
 
-  DIRTY_HTML = '<b>hi</b><script>alert(1)</script><a href="javascript:x" onclick="y">l</a>'
+  test 'SET-036 a colour setting accepts three or six hex digits, with or without #, and blank' do
+    ['fff', '#fff', 'ffffff', '#FFFFFF', ''].each do |raw|
+      assert setting(kind: 'color', raw: raw).valid?, raw.inspect
+    end
+  end
+
+  test 'SET-036 a colour setting refuses anything else' do
+    ['zzz', 'ffff', "fff\nxx", '##fff'].each do |raw|
+      row = setting(kind: 'color', raw: raw)
+
+      assert_not row.valid?, raw.inspect
+      assert_equal ['Value Incorrect color'], row.errors.full_messages
+    end
+  end
+
+  DIRTY_HTML ='<b>hi</b><script>alert(1)</script><a href="javascript:x" onclick="y">l</a>'
 
   test 'SET-039 the cleaning kinds clean the markup when it is saved' do
     {

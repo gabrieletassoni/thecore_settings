@@ -1,11 +1,14 @@
 module ThecoreSettings
   class HexColorValidator < ActiveModel::EachValidator
     def validate_each(record, attribute, value)
-      record.errors[attribute] << (options[:message] || I18n.t('admin.settings.color_invalid')) unless value.blank? || self.class.matches?(value)
+      return if value.blank? || self.class.matches?(value)
+
+      record.errors.add(attribute, options[:message] || I18n.t('admin.settings.color_invalid'))
     end
+
+    # Three or six hex digits, with an optional leading # (SET-036).
     def self.matches?(value)
-      return false unless value
-      /^(?:[0-9a-f]{3})(?:[0-9a-f]{3})?$/i.match(value).nil? ? false : true
+      value.is_a?(String) && /\A#?(?:\h{3}){1,2}\z/.match?(value)
     end
   end
 end
