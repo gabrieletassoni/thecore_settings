@@ -1,3 +1,10 @@
+## 3.7.1 (2026-12-11)
+
+- Every controller request starts with no memoized namespace, also after a request a
+  `before_action` refused (SET-057, thecore_settings#49): `Settings.unload!` now runs in a
+  `prepend_before_action` as well as in the `after_action`. Before, a refused request (a 401/403
+  from authentication) kept the memo for the next request in that process.
+
 ## 3.7.0 (2026-12-11)
 
 Behaviour inventory fixes (thecore#43 Phase B). Checked before release (2026-12-11): the 11 Labs
