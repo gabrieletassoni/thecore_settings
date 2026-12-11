@@ -313,40 +313,28 @@ non valido", "YAML incorreto", "Неверный синтаксис YAML"); the 
 `ThecoreSettings::Setting` with a key that names a secret (`Setting::SECRET_KEY`, `secret_key?`,
 `secret?`, the `keep_secret_when_blank` `before_save` and `serializable_hash`, in
 `app/models/thecore_settings/setting.rb`), as host code, serialization and the DSL see it. Its
-RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin. Earlier maintainer answers from
-the wayfinder prototype (thecore#33, 2026-11-30) are recorded in the open questions, to be confirmed
-again here.
+RailsAdmin display (SET-007, SET-008) is in thecore_ui_rails_admin.
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-001 | security | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-002 | data integrity | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-003 | data integrity | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-004 | data integrity | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-005 | security | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-006 | host contract | proposed | existing, not id-named: `test/secret_settings_test.rb` |
-| SET-010 | data integrity | proposed | |
-| SET-047 | data integrity | proposed | |
-| SET-048 | security | proposed | |
+| SET-001 | security | disputed: [#21](https://github.com/gabrieletassoni/thecore_settings/issues/21) | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-002 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-003 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-004 | data integrity | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-005 | security | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-006 | host contract | confirmed | existing, not id-named: `test/secret_settings_test.rb` |
+| SET-010 | data integrity | confirmed | |
+| SET-047 | data integrity | disputed: [#26](https://github.com/gabrieletassoni/thecore_settings/issues/26) | |
+| SET-048 | security | disputed: [#27](https://github.com/gabrieletassoni/thecore_settings/issues/27) | |
 
-**Open questions**
-
-1. **SET-001 `*_key`.** On 2026-11-30 the maintainer said every `*_key` except `public_key` is secret,
-   and filed [#21](https://github.com/gabrieletassoni/thecore_settings/issues/21). Options: confirm
-   it (disputed: #21) / keep today's list.
-2. **SET-047 a blank save of a non-string secret.** An `integer` token saved blank becomes `"0"` and a
-   `boolean` one `"false"`: the blank default is filled before the secret is kept. Options: fix
-   (keep the stored value for every kind) / keep (secrets are strings in practice).
-3. **SET-048 `inspect` prints a secret.** `Setting#inspect` (console, logs, error reports) shows
-   `raw` in clear; the host's `filter_parameters` don't apply because the column is `raw`. Options:
-   change: `inspect` shows `raw: [FILTERED]` for a secret / keep.
-
-**SET-001 Which keys are secret.** Given a setting key (the namespace is ignored), when
+**SET-001 Which keys are secret.** *Today*: given a setting key (the namespace is ignored), when
 `Setting.secret_key?(key)` is called, then it is `true` when the whole key, or its last
 underscore-separated part, is `password`, `passwd`, `secret`, `private_key`, `api_key` or `token`,
 case-insensitively: `password`, `PASSWORD`, `:password`, `smtp_password`, `passwd`, `client_secret`,
 `vapid_private_key`, `api_key`, `access_token` → `true`; `secret_key`, `access_key`, `public_key`,
-`token_expiry`, `password_confirmation`, `passwords`, `user_name`, `smtp.password`, `nil` → `false`.
+`token_expiry`, `password_confirmation`, `passwords`, `user_name`, `smtp.password`, `nil` → `false`. So `secret_key`, `access_key` and every other `*_key` are
+serialized in clear. *Intended* (maintainer, 2026-11-30,
+re-confirmed 2026-12-11): every `*_key` except `public_key` is secret too ([#21](https://github.com/gabrieletassoni/thecore_settings/issues/21)).
 
 **SET-002 A blank save keeps a secret.** Given a stored `smtp/password = "s3cret"`, when it is saved
 with `raw` `""` or `nil` (`update!`, or `Settings.ns(:smtp).password = ""`), then the stored value
@@ -373,12 +361,16 @@ stores `""`.
 destroy the row (the host's seeds recreate it empty); `Settings.set(key, "")` keeps the old value
 (SET-002). `update_column(:raw, "")` skips the callback and clears it.
 
-**SET-047 A blank save of a non-string secret.** Given `y/token` with `kind: "integer", raw: "42"`,
-when it is saved with `raw: ""`, then the stored value becomes `"0"`; `y/api_key` with `kind:
-"boolean", raw: "true"` saved with `nil` becomes `"false"`.
+**SET-047 A blank save of a non-string secret.** *Today*: given `y/token` with `kind: "integer", raw:
+"42"`, when it is saved with `raw: ""`, then the stored value becomes `"0"`; `y/api_key` with `kind:
+"boolean", raw: "true"` saved with `nil` becomes `"false"` (the kind's blank default is filled before
+the secret is kept). *Intended* (maintainer, 2026-12-11): a blank save keeps the stored secret
+whatever its kind: `"42"` and `"true"` stay ([#26](https://github.com/gabrieletassoni/thecore_settings/issues/26)).
 
-**SET-048 `inspect` shows a secret.** Given a stored `smtp/password = "s3cret"`, when `inspect` is
-called on the row, then the output contains `s3cret`; `Setting.filter_attributes` is `[]`.
+**SET-048 `inspect` shows a secret.** *Today*: given a stored `smtp/password = "s3cret"`, when
+`inspect` is called on the row, then the output contains `s3cret`; `Setting.filter_attributes` is
+`[]`. *Intended* (maintainer, 2026-12-11): `inspect` of a secret row shows `raw: [FILTERED]`;
+non-secret rows are unchanged ([#27](https://github.com/gabrieletassoni/thecore_settings/issues/27)).
 
 ## Defaults and dump
 
