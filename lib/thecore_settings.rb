@@ -14,14 +14,6 @@ module ThecoreSettings
   autoload :Validation,        "thecore_settings/validation"
   autoload :RequireHelpers,    "thecore_settings/require_helpers"
   autoload :HexColorValidator, "thecore_settings/hex_color_validator"
-
-  class << self
-    def migrate!
-      if Settings.table_exists?
-        ThecoreSettings::Setting.where("ns IS NULL").update_all(ns: 'main')
-      end
-    end
-  end
 end
 
 require "thecore_settings/kinds"

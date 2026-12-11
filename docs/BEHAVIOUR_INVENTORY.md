@@ -298,8 +298,12 @@ non-secret rows are unchanged ([#27](https://github.com/gabrieletassoni/thecore_
 ## Engine hooks
 
 What loading the gem does to a host: `ThecoreSettings::Engine` (`lib/thecore_settings/engine.rb`:
-initializers `ThecoreSettings.add_to_migrations` and `ThecoreSettings.install_after_action`), the migrations (`db/migrate/`), the load-time branch of
-`lib/thecore_settings.rb` and `ThecoreSettings.migrate!`. Internal: `version.rb`, the empty
+initializers `ThecoreSettings.add_to_migrations` and `ThecoreSettings.install_after_action`), the
+create migration (`db/migrate/`) and the load-time branch of `lib/thecore_settings.rb`. The
+`rails_admin_settings` data migration (SET-056) and `ThecoreSettings.migrate!` (SET-059) were removed
+in 3.6.0 ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)): every release/3 host
+had already run the migration, and its `schema_migrations` row stays, harmless. Their ids are not
+reused. Internal: `version.rb`, the empty
 `lib/tasks/thecore_settings_tasks.rake`, and the `else` branch of `lib/thecore_settings.rb` that loads
 the model without Rails (dead: `rails` is a dependency).
 
@@ -307,10 +311,8 @@ the model without Rails (dead: `rails` is a dependency).
 | --- | --- | --- | --- |
 | SET-054 | host contract | confirmed | `test/engine_hooks_test.rb` |
 | SET-055 | data integrity | confirmed | `test/engine_hooks_test.rb` |
-| SET-056 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
 | SET-057 | host contract | disputed: [#45](https://github.com/gabrieletassoni/thecore_settings/issues/45) | |
 | SET-058 | host contract | confirmed | `test/engine_hooks_test.rb` |
-| SET-059 | data integrity | disputed: [#46](https://github.com/gabrieletassoni/thecore_settings/issues/46) | |
 | SET-060 | data integrity | disputed: [#48](https://github.com/gabrieletassoni/thecore_settings/issues/48) | |
 
 **SET-054 The engine's migrations join the host's.** Given a host whose root path does not match the
@@ -324,12 +326,6 @@ default `true`), `kind` (string, not null, default `"string"`), `ns` (string, de
 (string, not null), `raw` (text), `label` (string) and timestamps, an index on `key` and a unique index
 on `(ns, key)`. A re-run of the create migration is SET-060.
 
-**SET-056 Migrating from `rails_admin_settings`.** *Today* (read-only, not probed): given a
-`rails_admin_settings` table, when the migration runs, then each old row is copied by
-`find_or_initialize_by` on its attributes except `id`, `created_at`, `updated_at`, and each row that
-fails validation prints its errors and is skipped. Without the table it prints "Table Does not Exists,
-nothing to do! Yay". *Intended* (maintainer, 2026-12-11): drop the migration: every release/3 host already ran it; the entry is deleted with the file ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
-
 **SET-057 Each Rails request starts fresh.** *Today*: given namespaces `d`, `c` and `m` memoized, when any
 `ActionController::Base` action finishes, then `Settings.unload!` runs and no namespace is
 memoized. An `ActionController::API` action does not: the memo (`m`) survives the request. *Intended* (maintainer, 2026-12-11): the same `after_action` is installed on `ActionController::API`, so every Rails request starts with no memoized namespace ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)).
@@ -339,9 +335,6 @@ Given the app boots, when `ThecoreSettings.install_after_action` runs, then it l
 calls `Settings.table_exists?` and, when the table exists, reads the distinct namespaces to define
 the `ns_*` scopes (SET-043); `ActiveRecord::NoDatabaseError` is treated as no table, and other
 connection errors are not rescued.
-
-**SET-059 `ThecoreSettings.migrate!`.** *Today*: given a row with `ns: nil`, when `ThecoreSettings.migrate!`
-runs, then its `ns` becomes `"main"`. *Intended* (maintainer, 2026-12-11): drop: nothing calls it; the entry is deleted with the code ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
 
 **SET-060 Re-running the create migration.** *Today*: given the `thecore_settings` table and its
 indexes, when the create migration runs again, then `create_table ... if_not_exists: true` skips the

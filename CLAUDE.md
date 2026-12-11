@@ -16,7 +16,7 @@ https://github.com/gabrieletassoni/thecore/tree/release/3.
 | `lib/thecore_settings/settings.rb`, `namespaced.rb` | The `Settings.ns(:name).key` DSL |
 | `lib/thecore_settings/kinds.rb`, `processing.rb`, `validation.rb` | Value types (string, integer, boolean, email, color, url, …; no file, image or address since 3.3.0, no phone or phones since 3.4.0), parsing and validation |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013) and the Optional integrations classification (ADR 0014) |
-| `db/migrate/` | Creates the table; migrates data from `rails_admin_settings` |
+| `db/migrate/` | Creates the table |
 
 ## Conventions
 
