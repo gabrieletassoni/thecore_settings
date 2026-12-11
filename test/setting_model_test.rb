@@ -5,8 +5,8 @@ require 'test_helper'
 # The Setting model (Behaviour inventory seam "Setting model"): ThecoreSettings::Setting rows, their
 # kinds, validation and how each kind reads back.
 module SettingModelHelpers
-  KINDS = %w[string text integer float boolean html code sanitized yaml email url domain color strip_tags
-             sanitize sanitize_code simple_format simple_format_raw json].freeze
+  KINDS = %w[string text integer float boolean sanitized yaml email url domain color strip_tags
+             sanitize sanitize_code simple_format json].freeze
 
   def setting(attributes)
     ThecoreSettings::Setting.new({ ns: 'model', key: 'k' }.merge(attributes))
@@ -17,7 +17,7 @@ end
 class SettingModelTest < ActiveSupport::TestCase
   include SettingModelHelpers
 
-  test 'SET-026 the kinds are exactly the nineteen names, in order' do
+  test 'SET-026 the kinds are exactly the sixteen names, in order' do
     assert_equal KINDS, ThecoreSettings.kinds
     assert_equal KINDS, ThecoreSettings.types
   end
@@ -32,7 +32,7 @@ class SettingModelTest < ActiveSupport::TestCase
   end
 
   test 'SET-026 the removed kinds are not kinds' do
-    %w[file image address phone phones].each do |kind|
+    %w[file image address phone phones html code simple_format_raw].each do |kind|
       assert_not_includes ThecoreSettings.kinds, kind
     end
   end
@@ -70,7 +70,7 @@ class SettingModelTest < ActiveSupport::TestCase
   end
 
   test 'SET-029 an unknown or removed kind is invalid on kind' do
-    %w[nope file phone].each do |kind|
+    %w[nope file phone html code simple_format_raw].each do |kind|
       row = setting(kind: kind, raw: '1')
 
       assert_not row.valid?, kind
@@ -79,10 +79,12 @@ class SettingModelTest < ActiveSupport::TestCase
   end
 
   test 'SET-029 a leftover row of a removed kind reads nil and says so, without raising' do
-    row = setting(kind: 'phone', raw: '906 111 11 11')
+    { 'phone' => '906 111 11 11', 'html' => '<b>x</b>', 'code' => '<i>x</i>', 'simple_format_raw' => 'x' }.each do |kind, raw|
+      row = setting(kind: kind, raw: raw)
 
-    assert_output("[thecore_settings] Unknown field kind: phone\n") { assert_nil row.value }
-    assert_output("[thecore_settings] Unknown field kind: phone\n") { assert_nil row.to_s }
+      assert_output("[thecore_settings] Unknown field kind: #{kind}\n") { assert_nil row.value }
+      assert_output("[thecore_settings] Unknown field kind: #{kind}\n") { assert_nil row.to_s }
+    end
   end
 
   test 'SET-041 a disabled row reads its kind\'s empty value' do
@@ -116,10 +118,8 @@ class SettingModelTest < ActiveSupport::TestCase
       error = assert_raises(ThecoreSettings::NoRailsError, kind) { setting(kind: kind, raw: '<b>x</b>').valid? }
       assert_equal NO_RAILS, error.message
     end
-    %w[simple_format simple_format_raw].each do |kind|
-      error = assert_raises(ThecoreSettings::NoRailsError, kind) { setting(kind: kind, raw: 'x').value }
-      assert_equal NO_RAILS, error.message
-    end
+    error = assert_raises(ThecoreSettings::NoRailsError) { setting(kind: 'simple_format', raw: 'x').value }
+    assert_equal NO_RAILS, error.message
   ensure
     ThecoreSettings.scrubber = scrubber
   end
@@ -141,9 +141,9 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
   BLANK = {
     'integer' => ['0', 0, false], 'float' => ['0', 0.0, false], 'boolean' => ['false', false, false],
     'yaml' => [nil, nil, false], 'json' => [nil, nil, false],
-    'html' => ['', '', true], 'code' => ['', '', true], 'sanitized' => ['', '', true],
+    'sanitized' => ['', '', true],
     'strip_tags' => ['', '', true], 'sanitize' => ['', '', true], 'sanitize_code' => ['', '', true],
-    'simple_format' => ['', '', true], 'simple_format_raw' => ['', '', true],
+    'simple_format' => ['', '', true],
     'string' => ['', '', false], 'text' => ['', '', false], 'email' => ['', '', false],
     'url' => ['', '', false], 'domain' => ['', '', false], 'color' => ['', '', false]
   }.freeze
@@ -312,5 +312,19 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
       assert_equal clean, row.value, kind
       assert row.value.html_safe?, kind
     end
+  end
+  test 'SET-040 a text setting keeps markup as plain text, never html-safe' do
+    row = ThecoreSettings::Setting.create!(ns: 'html', key: 'text', kind: 'text', raw: DIRTY_HTML)
+
+    assert_equal DIRTY_HTML, row.reload.value
+    assert_not row.value.html_safe?
+  end
+
+  test 'SET-040 a simple_format setting is sanitized when read' do
+    row = ThecoreSettings::Setting.create!(ns: 'html', key: 'sf', kind: 'simple_format', raw: "#{DIRTY_HTML}\n\nline2")
+
+    assert_equal "#{DIRTY_HTML}\n\nline2", row.reload.raw
+    assert_equal "<p><b>hi</b>alert(1)<a>l</a></p>\n\n<p>line2</p>", row.value
+    assert row.value.html_safe?
   end
 end
