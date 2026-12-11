@@ -140,9 +140,12 @@ module ThecoreSettings
       options.delete(:default)
       options[:ns] = @name
 
-      # The row of this namespace and key, stored or new (SET-024); update! raises RecordInvalid on an
-      # invalid value (SET-022) before anything is memoized.
-      v = @settings[key] || ::ThecoreSettings::Setting.find_or_initialize_by(ns: @name, key: key)
+      # The row of this namespace and key as the database has it now, stored or new (SET-024): never
+      # the memoized one, which may have been deleted since (another process, a rolled-back
+      # transaction, Thecore::Seed.delete_setting), where update! would silently write nothing
+      # (SET-061). update! raises RecordInvalid on an invalid value (SET-022) before anything is
+      # memoized.
+      v = ::ThecoreSettings::Setting.find_or_initialize_by(ns: @name, key: key)
       v.update!(options)
       @settings[key] = v
     end
