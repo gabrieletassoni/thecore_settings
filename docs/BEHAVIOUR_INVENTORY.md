@@ -325,63 +325,46 @@ Bulk load and export of settings: `ThecoreSettings.apply_defaults!` / `process_d
 (`lib/thecore_settings.rb`, also as `Settings.apply_defaults!`), `ThecoreSettings::Dumper`
 (`lib/thecore_settings/dumper.rb`), `Setting#as_yaml`, and the rake tasks `settings:load`,
 `settings:dump`, `settings:delete` and `settings:require` (`lib/thecore_settings/tasks.rb`, loaded by
-the engine). No release/3 host or ATOM calls any of them: hosts seed with `find_or_create_by!`.
+the engine). No release/3 host or ATOM calls any of them: hosts seed with `find_or_create_by!`. The maintainer decided on 2026-12-11 to drop the whole seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44), superseding #22): every entry below is deleted with the code.
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-049 | data integrity | proposed | existing, not id-named: `test/settings_test.rb` |
-| SET-050 | data integrity | proposed | |
-| SET-051 | data integrity | proposed | |
-| SET-052 | data integrity | proposed | |
-| SET-053 | data integrity | proposed | |
-| SET-009 | security | proposed | |
+| SET-049 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | existing, not id-named: `test/settings_test.rb` |
+| SET-050 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
+| SET-051 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
+| SET-052 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
+| SET-053 | data integrity | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
+| SET-009 | security | disputed: [#44](https://github.com/gabrieletassoni/thecore_settings/issues/44) | |
 
-**Open questions**
-
-1. **Is the seam still needed?** Nothing on release/3 uses it. Options: (a) keep it and fix
-   SET-050/SET-051; (b) drop `apply_defaults!`, `process_defaults`, the dumper, `as_yaml` and every
-   `settings:*` task (and the CLAUDE.md note on `kind:`); (c) keep only `apply_defaults!` (fixed) and
-   drop the tasks.
-2. **SET-009 `settings:dump`.** On 2026-11-30 the maintainer said: no dump; drop the task, the
-   dumper and `as_yaml` ([#22](https://github.com/gabrieletassoni/thecore_settings/issues/22)).
-   Options: confirm it (disputed: #22) / keep and fix (without secrets).
-3. **SET-050 a bad file loads half.** Rows before the failing key stay, and the errors are
-   `NoMethodError` / `Psych::DisallowedClass` / `UnknownAttributeError`. Options: keep / change: one
-   transaction and an `ArgumentError` naming the file and key.
-4. **SET-051 verbose mode writes rows into `main`.** Options: fix (print the namespace's own value
-   without creating) / drop `verbose`.
-5. **SET-053 `settings:delete` deletes everything without asking.** Options: keep / require
-   `CONFIRM=yes` / drop the task.
-
-**SET-049 Loading defaults.** Given a YAML file `n1: {k1: {kind: integer, value: 25, label: "K
+**SET-049 Loading defaults.** *Today*: given a YAML file `n1: {k1: {kind: integer, value: 25, label: "K
 one"}, k2: {value: null}}`, when `Settings.apply_defaults!(file)` runs, then `n1/k1` is `kind:
 "integer", raw: "25", label: "K one"` and `n1/k2` is `kind: "string", raw: ""`; `enabled: false` is
 honoured on a new row; a value already set (`main/site_name = "Customised"`) is kept, as in
-`save_default` (SET-019). A missing file returns `nil` and does nothing.
+`save_default` (SET-019). A missing file returns `nil` and does nothing. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
-**SET-050 Refused defaults files.** Given a defaults file, when a key uses `type:`, then it raises
+**SET-050 Refused defaults files.** *Today*: given a defaults file, when a key uses `type:`, then it raises
 `ActiveModel::UnknownAttributeError` ("unknown attribute 'type' for ThecoreSettings::Setting."); a
 Symbol or Date value raises `Psych::DisallowedClass`; a key whose value is a scalar (`k: plain`) raises
 `NoMethodError` (`symbolize_keys!`); an empty file raises `NoMethodError` (`each_pair` for `nil`). Keys
-processed before the error stay stored.
+processed before the error stay stored. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
-**SET-051 Verbose loading writes into `main`.** Given the file of SET-049, when
+**SET-051 Verbose loading writes into `main`.** *Today*: given the file of SET-049, when
 `apply_defaults!(file, true)` runs, then it prints `[settings] Loading from <file>`, `k1 - default
 '25' current ''` and `k2 - default '' current ''`, and it also creates empty rows `main/k1` and
-`main/k2`.
+`main/k2`. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
-**SET-052 `rake settings:load`.** Given `config/settings.yml` (and optionally
+**SET-052 `rake settings:load`.** *Today*: given `config/settings.yml` (and optionally
 `config/settings.<Rails.env>.yml`) in the host, when `rake settings:load` runs, then it loads the
 environment file first and then `settings.yml`, verbose (so SET-051 applies), without overwriting set
-values: `lns: {lk: {value: lv}}` stores `lns/lk = "lv"`.
+values: `lns: {lk: {value: lv}}` stores `lns/lk = "lv"`. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
-**SET-053 `rake settings:delete`.** Given rows in any namespace, when `rake settings:delete` runs,
-then every row is deleted (count `0`), with no confirmation.
+**SET-053 `rake settings:delete`.** *Today*: given rows in any namespace, when `rake settings:delete` runs,
+then every row is deleted (count `0`), with no confirmation. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
-**SET-009 `rake settings:dump`.** Given any rows, when `rake settings:dump` (or
+**SET-009 `rake settings:dump`.** *Today*: given any rows, when `rake settings:dump` (or
 `ThecoreSettings::Dumper.dump(path)`) runs, then it raises `NoMethodError` ("undefined method `each'
 for class ThecoreSettings::Setting") and writes no file. Its `Setting#as_yaml` is public and returns
-`{"type", "enabled", "label", "value"}` with `value` = `raw`, a secret's included in clear.
+`{"type", "enabled", "label", "value"}` with `value` = `raw`, a secret's included in clear. *Intended* (maintainer, 2026-12-11): drop, with the rest of the seam ([#44](https://github.com/gabrieletassoni/thecore_settings/issues/44)).
 
 ## Engine hooks
 
