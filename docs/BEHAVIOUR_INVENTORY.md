@@ -33,11 +33,11 @@ fallback:)`, `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| SET-011 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
-| SET-012 | data integrity | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-011 | host contract | confirmed | `test/settings_dsl_test.rb` |
+| SET-012 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-013 | data integrity | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | existing, not id-named: `test/settings_test.rb` |
 | SET-014 | other | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | |
-| SET-015 | host contract | confirmed | existing, not id-named: `test/settings_test.rb` |
+| SET-015 | host contract | confirmed | `test/settings_dsl_test.rb` |
 | SET-016 | host contract | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
 | SET-017 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
 | SET-018 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
@@ -47,7 +47,7 @@ fallback:)`, `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (
 | SET-022 | data integrity | disputed: [#31](https://github.com/gabrieletassoni/thecore_settings/issues/31) | existing, not id-named: `test/settings_test.rb` |
 | SET-023 | data integrity | disputed: [#32](https://github.com/gabrieletassoni/thecore_settings/issues/32) | existing, not id-named: `test/settings_test.rb` |
 | SET-024 | data integrity | disputed: [#33](https://github.com/gabrieletassoni/thecore_settings/issues/33) | |
-| SET-025 | data integrity | confirmed |  |
+| SET-025 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 
 **SET-011 Namespace names.** Given no namespace option, when `Settings.ns(nil)`, `Settings.ns(:main)`
 or `Settings.ns("main")` is called, then the namespace name is `"main"`; `Settings.title = "Hello"`

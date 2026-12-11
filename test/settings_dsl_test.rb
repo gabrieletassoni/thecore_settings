@@ -1,0 +1,104 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+require 'minitest/mock'
+
+# The Settings DSL (Behaviour inventory seam "Settings DSL"): Settings.ns(...) and the per-namespace
+# reads and writes host code uses. The table is observed directly, as hosts read it.
+class SettingsDslTest < ActiveSupport::TestCase
+  test 'SET-011 an unnamed namespace is main' do
+    assert_equal 'main', Settings.ns(nil).name
+    assert_equal 'main', Settings.ns(:main).name
+    assert_equal 'main', Settings.ns('main').name
+
+    Settings.title = 'Hello'
+
+    assert ThecoreSettings::Setting.exists?(ns: 'main', key: 'title', raw: 'Hello')
+  end
+
+  test 'SET-011 the same key in two namespaces holds two independent values' do
+    Settings.ns(:a).color_name = 'red'
+    Settings.ns(:b).color_name = 'blue'
+    Settings.unload!
+
+    assert_equal 'red', Settings.ns(:a).color_name
+    assert_equal 'blue', Settings.ns(:b).color_name
+  end
+
+  test 'SET-012 a setter stores one string row in its namespace' do
+    Settings.ns(:smtp).host = 'mail.example.com'
+
+    rows = ThecoreSettings::Setting.where(ns: 'smtp', key: 'host')
+    assert_equal [['mail.example.com', 'string']], rows.pluck(:raw, :kind)
+  end
+
+  test 'SET-012 a setter with a kind stores and keeps it' do
+    assert_equal 7, Settings.ns(:d).__send__(:'num=', '7', kind: 'integer')
+    assert_equal 'integer', ThecoreSettings::Setting.find_by!(ns: 'd', key: 'num').kind
+
+    Settings.ns(:d).num = '8'
+
+    assert_equal ['8', 'integer'], ThecoreSettings::Setting.where(ns: 'd', key: 'num').pick(:raw, :kind)
+  end
+
+  test 'SET-012 []= writes and [] returns the row' do
+    Settings.ns(:d)[:sq] = 'v'
+
+    row = Settings.ns(:d)[:sq]
+    assert_instance_of ThecoreSettings::Setting, row
+    assert_equal 'v', row.raw
+    assert_equal 'v', ThecoreSettings::Setting.find_by!(ns: 'd', key: 'sq').raw
+  end
+
+  test 'SET-015 the DSL memoizes a namespace until Settings.unload!' do
+    Settings.ns(:cache).value_name = 'old'
+    ThecoreSettings::Setting.find_by!(ns: 'cache', key: 'value_name').update!(raw: 'new')
+
+    assert_equal 'old', Settings.ns(:cache).value_name
+
+    Settings.unload!
+    assert_equal 'new', Settings.ns(:cache).value_name
+  end
+
+  test 'SET-025 destroy! deletes one key of one namespace' do
+    Settings.ns(:s).ow = 'a'
+    Settings.ns(:s).keep = 'b'
+    Settings.ns(:t).ow = 'c'
+
+    Settings.ns(:s).destroy!(:ow)
+
+    assert_equal [['s', 'keep'], ['t', 'ow']], ThecoreSettings::Setting.order(:ns, :key).pluck(:ns, :key)
+  end
+
+  test "SET-025 a namespace's destroy_all! deletes only its rows" do
+    Settings.ns(:s).one = '1'
+    Settings.ns(:s).two = '2'
+    Settings.ns(:t).one = '3'
+
+    Settings.ns(:s).destroy_all!
+
+    assert_equal [['t', 'one']], ThecoreSettings::Setting.order(:ns, :key).pluck(:ns, :key)
+  end
+
+  test 'SET-025 Settings.destroy_all! deletes every row and the memo' do
+    Settings.ns(:s).one = '1'
+    Settings.ns(:t).two = '2'
+
+    Settings.destroy_all!
+
+    assert_equal 0, ThecoreSettings::Setting.count
+    assert_equal '', Settings.ns(:s).one
+  end
+
+  test 'SET-025 table_exists? is true with the table, false without a database' do
+    assert Settings.table_exists?
+
+    ThecoreSettings::Setting.stub(:table_exists?, -> { raise ActiveRecord::NoDatabaseError }) do
+      assert_equal false, Settings.table_exists?
+    end
+  end
+
+  test 'SET-025 root_file_path is the app root' do
+    assert_equal Rails.root, Settings.root_file_path
+  end
+end
