@@ -263,7 +263,6 @@ Naming/AccessorMethodName:
 # AllowedNames: as, at, by, cc, db, id, if, in, io, ip, of, on, os, pp, to
 Naming/MethodParameterName:
   Exclude:
-    - 'lib/thecore_settings/fallback.rb'
 
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Rails/ActiveRecordAliases:
@@ -448,7 +447,6 @@ Style/FrozenStringLiteralComment:
     - 'lib/thecore_settings.rb'
     - 'lib/thecore_settings/dumper.rb'
     - 'lib/thecore_settings/engine.rb'
-    - 'lib/thecore_settings/fallback.rb'
     - 'lib/thecore_settings/hex_color_validator.rb'
     - 'lib/thecore_settings/kinds.rb'
     - 'lib/thecore_settings/namespaced.rb'
@@ -506,7 +504,6 @@ Style/IfWithBooleanLiteralBranches:
 
 Style/MissingRespondToMissing:
   Exclude:
-    - 'lib/thecore_settings/fallback.rb'
     - 'lib/thecore_settings/namespaced.rb'
     - 'lib/thecore_settings/settings.rb'
 

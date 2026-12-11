@@ -15,21 +15,23 @@ display of a secret) moved to thecore_ui_rails_admin's inventory in 3.5.0; their
 here. How hosts use this ATOM (release/3, 2026-12-11): they read and seed rows directly
 (`ThecoreSettings::Setting.where` / `find_by` / `create!` / `find_or_initialize_by`). The DSL is read
 only for `Settings.app_name`, `models_in_dashboard` and `datawedge_*` keys, in thecore_ui_commons and
-thecore_ui_rails_admin views. No host or ATOM calls `apply_defaults!`, `save_default`,
-`create_setting`, `ns_fallback`, `fallback:`, `ThecoreSettings.migrate!` or a `settings:*` rake task.
+thecore_ui_rails_admin views. No host or ATOM called `apply_defaults!`, `save_default`,
+`create_setting`, `ns_fallback`, `fallback:`, `ThecoreSettings.migrate!` or a `settings:*` rake task:
+they were removed in 3.6.0.
 
 ## Settings DSL
 
 The `Settings` class (`lib/thecore_settings/settings.rb`), the per-namespace object it returns
-(`ThecoreSettings::Namespaced`, `lib/thecore_settings/namespaced.rb`) wrapped in
-`ThecoreSettings::Fallback` (`lib/thecore_settings/fallback.rb`), and
-`ThecoreSettings::PersistenceException` (`lib/thecore_settings.rb`). Entry points: `Settings.ns(name,
-fallback:)`, `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (method_missing),
-`Settings.get` / `set` / `save_default` / `create_setting` / `unload!` / `destroy_all!` /
-`table_exists?` / `root_file_path`, `ns_default` / `ns_fallback`, and on a namespace `get`, `getnc`,
-`set`, `[]`, `[]=`, `enabled?`, `load!`, `unload!`, `destroy!`, `destroy_all!`. Internal: the mutexes,
-`inspect` / `pretty_inspect` / `nil?`, `get_default_ns`, and `write_to_database`'s
-`update_attributes!` branch (dead on Rails ≥ 6.1).
+(`ThecoreSettings::Namespaced`, `lib/thecore_settings/namespaced.rb`), and
+`ThecoreSettings::PersistenceException` (`lib/thecore_settings.rb`). Entry points: `Settings.ns(name)`,
+`Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (method_missing), `Settings.get` /
+`set` / `unload!` / `destroy_all!` / `table_exists?` / `root_file_path`, and on a namespace `get`,
+`set`, `[]`, `[]=`, `enabled?`, `load!`, `unload!`, `destroy!`, `destroy_all!`. The default namespace
+is always `"main"`. Internal: the mutexes, `inspect` / `pretty_inspect` / `nil?`, and
+`write_to_database`'s `update_attributes!` branch (dead on Rails ≥ 6.1). Removed in 3.6.0 as unused
+on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)): `save_default`,
+`create_setting`, the `fallback:` option with `ThecoreSettings::Fallback`, `ns_fallback` and
+`getnc`, and `ns_default=`; their ids SET-016..SET-020 are not reused.
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
@@ -38,11 +40,6 @@ fallback:)`, `Settings.<key>` / `<key>=` / `<key>_enabled?` / `<key>_enabled=` (
 | SET-013 | data integrity | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | existing, not id-named: `test/settings_test.rb` |
 | SET-014 | other | disputed: [#30](https://github.com/gabrieletassoni/thecore_settings/issues/30) | |
 | SET-015 | host contract | confirmed | `test/settings_dsl_test.rb` |
-| SET-016 | host contract | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
-| SET-017 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
-| SET-018 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
-| SET-019 | data integrity | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
-| SET-020 | other | disputed: [#29](https://github.com/gabrieletassoni/thecore_settings/issues/29) | |
 | SET-021 | other | confirmed |  |
 | SET-022 | data integrity | disputed: [#31](https://github.com/gabrieletassoni/thecore_settings/issues/31) | existing, not id-named: `test/settings_test.rb` |
 | SET-023 | data integrity | disputed: [#32](https://github.com/gabrieletassoni/thecore_settings/issues/32) | existing, not id-named: `test/settings_test.rb` |
@@ -73,30 +70,6 @@ is read, then it returns `true` and creates the row; `Settings.ns(:d).flag_enabl
 **SET-015 The DSL memoizes a namespace.** Given `cache/value_name = "old"` read through the DSL, when
 the row is updated to `"new"` directly, then `Settings.ns(:cache).value_name` still returns `"old"`
 until `Settings.unload!`, and `"new"` after it.
-
-**SET-016 `Settings.unload!` resets the configuration.** *Today*: given `Settings.ns_default = "zz"` and
-`Settings.ns_fallback = "main"`, when `Settings.unload!` runs, then every memoized namespace is
-dropped, `ns_default` is `"main"` and `ns_fallback` is `nil`. Before it, `Settings.ns(nil).name` is
-`"zz"`. *Intended* (maintainer, 2026-12-11): `ns_default=` and `ns_fallback` are dropped (the default namespace is always `"main"`), so `unload!` only drops the memoized namespaces ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
-
-**SET-017 Fallback namespace.** *Today*: given `main/fb = "from-main"` and no `a/fb`, when
-`Settings.ns(:a, fallback: :main).fb` is read, then it returns `"from-main"` and creates no `a/fb`
-row; a key in neither namespace is created in `a`, not in `main`. `Settings.ns_fallback = "main"`
-gives every namespace the same fallback. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
-
-**SET-018 Fallback to itself deadlocks.** *Today*: given no `a/selfk`, when `Settings.ns(:a, fallback:
-:a).selfk` is read, then it raises `ThreadError` ("deadlock; recursive locking"), because the
-Symbol `:a` does not equal the name `"a"`. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
-
-**SET-019 `save_default`.** *Today*: given `s/sd` absent, when `Settings.save_default(:sd, "def", ns: "s")`
-runs, then `raw` is `"def"`. With `raw: "def"` stored, a later `save_default(:sd, "other")` keeps
-`"def"`; with `raw: ""` it writes `"other"`. A stored boolean `"false"` is overwritten by `"true"`
-(its value `false` counts as blank), and a disabled row's `raw` is replaced and `enabled: true` is
-saved. `label:` is updated on an existing row (`raw` kept). A `kind: "integer"` default on an
-existing `"abc"` raises `ActiveRecord::RecordInvalid` ("Validation failed: Value is not a number"). *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
-
-**SET-020 `create_setting` ignores its value.** *Today*: given no `s/cs`, when `Settings.create_setting(:cs,
-"VAL", ns: "s")` runs, then the row is created with `raw: ""`. *Intended* (maintainer, 2026-12-11): drop: the DSL keeps only its read side, and this goes as unused on release/3; the entry is deleted with the code ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/29)).
 
 **SET-021 `Settings.get` / `Settings.set` with `ns:`.** Given `Settings.set(:gk, "gv", ns: "gns")`,
 when `Settings.get(:gk, ns: "gns")` is called, then it returns the row with `raw: "gv"`;
@@ -302,9 +275,8 @@ dropped; `vapid/public_key = "PUBLIC-PEM"` serializes its `raw` unchanged.
 
 **SET-006 Host code reads the secret.** Given a stored `smtp/password = "s3cret"`, when host code reads
 `Settings.ns(:smtp).password`, `Settings.ns(:smtp).get(:password).raw` or `.value`,
-`Setting.find_by(ns: "smtp", key: "password").raw` or `pluck(:raw)`, then it gets `"s3cret"`.
-`save_default(:password, "default", ns: "smtp")` keeps `"s3cret"`; a secret created with `raw: ""`
-stores `""`.
+`Setting.find_by(ns: "smtp", key: "password").raw` or `pluck(:raw)`, then it gets `"s3cret"`. A
+secret created with `raw: ""` stores `""`.
 
 **SET-010 Clearing a secret.** Given a stored secret, when it must become empty, then the way is to
 destroy the row (the host's seeds recreate it empty); `Settings.set(key, "")` keeps the old value
@@ -405,7 +377,7 @@ fails validation prints its errors and is skipped. Without the table it prints "
 nothing to do! Yay". *Intended* (maintainer, 2026-12-11): drop the migration: every release/3 host already ran it; the entry is deleted with the file ([#46](https://github.com/gabrieletassoni/thecore_settings/issues/46)).
 
 **SET-057 Each Rails request starts fresh.** *Today*: given namespaces `d`, `c` and `m` memoized, when any
-`ActionController::Base` action finishes, then `Settings.unload!` runs (SET-016) and no namespace is
+`ActionController::Base` action finishes, then `Settings.unload!` runs and no namespace is
 memoized. An `ActionController::API` action does not: the memo (`m`) survives the request. *Intended* (maintainer, 2026-12-11): the same `after_action` is installed on `ActionController::API`, so every Rails request starts with no memoized namespace ([#45](https://github.com/gabrieletassoni/thecore_settings/issues/45)).
 
 **SET-058 The model loads at boot and queries the table.** (read-only for the connection-error case)
