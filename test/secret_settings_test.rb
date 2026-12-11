@@ -109,4 +109,15 @@ class SecretSettingsTest < ActiveSupport::TestCase
 
     assert_equal "", setting.reload.raw
   end
+
+  test "SET-047 a blank save keeps a non-string secret" do
+    token = ThecoreSettings::Setting.create!(ns: "y", key: "token", kind: "integer", raw: "42")
+    api_key = ThecoreSettings::Setting.create!(ns: "y", key: "api_key", kind: "boolean", raw: "true")
+
+    token.update!(raw: "")
+    api_key.update!(raw: nil)
+
+    assert_equal "42", token.reload.raw
+    assert_equal "true", api_key.reload.raw
+  end
 end

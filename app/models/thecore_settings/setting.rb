@@ -31,6 +31,9 @@ module ThecoreSettings
       self.class.secret_key?(key)
     end
 
+    # Before the kind's blank default is filled in, so a blank save keeps a secret of any kind
+    # (SET-047); again before saving, for save(validate: false).
+    before_validation :keep_secret_when_blank, if: :secret?, prepend: true
     before_save :keep_secret_when_blank, if: :secret?
 
     # No `methods:` for a secret, whose value could come back through any of them (value,
