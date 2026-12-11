@@ -79,7 +79,8 @@ class SettingModelTest < ActiveSupport::TestCase
   end
 
   test 'SET-029 a leftover row of a removed kind reads nil and says so, without raising' do
-    { 'phone' => '906 111 11 11', 'html' => '<b>x</b>', 'code' => '<i>x</i>', 'simple_format_raw' => 'x' }.each do |kind, raw|
+    leftovers = { 'phone' => '906 111 11 11', 'html' => '<b>x</b>', 'code' => '<i>x</i>', 'simple_format_raw' => 'x' }
+    leftovers.each do |kind, raw|
       row = setting(kind: kind, raw: raw)
 
       assert_output("[thecore_settings] Unknown field kind: #{kind}\n") { assert_nil row.value }
@@ -199,6 +200,11 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
       assert_equal ['Value is not included in the list'], row.errors.full_messages
     end
   end
+end
+
+# How the structured kinds (yaml, json) validate and read back.
+class SettingStructuredValuesTest < ActiveSupport::TestCase
+  include SettingModelHelpers
 
   test 'SET-033 a yaml value reads back parsed' do
     row = setting(kind: 'yaml', raw: "a: 1\nb: [x]")
@@ -248,6 +254,11 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     assert row.valid?
     assert_equal({ 'json_class' => 'Range', 'a' => [1, 3, false] }, row.value)
   end
+end
+
+# How the text kinds with a format (email, colour, url, domain, markup) validate and read back.
+class SettingFormattedTextTest < ActiveSupport::TestCase
+  include SettingModelHelpers
 
   test 'SET-035 an email setting accepts an address and a blank value' do
     assert setting(kind: 'email', raw: 'a@b.it').valid?
