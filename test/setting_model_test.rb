@@ -184,6 +184,30 @@ class SettingValuesByKindTest < ActiveSupport::TestCase
     assert_in_delta 1000.0, setting(kind: 'float', raw: '1e3').value
   end
 
+  test 'SET-033 a yaml value reads back parsed' do
+    row = setting(kind: 'yaml', raw: "a: 1\nb: [x]")
+
+    assert row.valid?
+    assert_equal({ 'a' => 1, 'b' => ['x'] }, row.value)
+  end
+
+  REFUSED_YAML = ['a: [1', ':sym', 'd: 2020-01-01', "--- !ruby/object:OpenStruct\na: 1", "a: &x 1\nb: *x"].freeze
+
+  test 'SET-033 refused yaml is a validation error, never an exception' do
+    REFUSED_YAML.each do |raw|
+      row = setting(kind: 'yaml', raw: raw)
+
+      assert_not row.valid?, raw.inspect
+      assert_equal ['Value Incorrect YAML'], row.errors.full_messages
+    end
+  end
+
+  test 'SET-033 a stored refused yaml value reads nil' do
+    REFUSED_YAML.each do |raw|
+      assert_nil setting(kind: 'yaml', raw: raw).value, raw.inspect
+    end
+  end
+
   test 'SET-034 a json value reads back parsed' do
     assert_equal({ 'a' => [1, 2] }, setting(kind: 'json', raw: '{"a":[1,2]}').value)
   end

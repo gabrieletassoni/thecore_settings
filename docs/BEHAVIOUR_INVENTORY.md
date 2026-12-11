@@ -121,7 +121,7 @@ Internal: `default_serializable_value`, `process_html_types`, `load_yaml` / `loa
 | SET-030 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-031 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-032 | data integrity | disputed: [#37](https://github.com/gabrieletassoni/thecore_settings/issues/37) | existing, not id-named: `test/settings_test.rb` |
-| SET-033 | data integrity | disputed: [#38](https://github.com/gabrieletassoni/thecore_settings/issues/38) | existing, not id-named: `test/settings_test.rb` |
+| SET-033 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-034 | security | confirmed | `test/setting_model_test.rb` |
 | SET-035 | data integrity | confirmed | `test/setting_model_test.rb` |
 | SET-036 | data integrity | disputed: [#39](https://github.com/gabrieletassoni/thecore_settings/issues/39) | |
@@ -171,10 +171,12 @@ before it, an integer setting accepted `"12.5"` and read `12`.
 **SET-032 Booleans.** *Today*: given `kind: "boolean"`, when `raw` is `"true"`, then it reads `true`; any other
 text (`"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"x"`, `"false"`) is valid and reads `false`. *Intended* (maintainer, 2026-12-11): `raw` must be `"true"` or `"false"` (blank becomes `"false"`); any other text is a validation error on `raw` ([#37](https://github.com/gabrieletassoni/thecore_settings/issues/37)).
 
-**SET-033 YAML.** *Today*: given `kind: "yaml"`, when `raw` is `"a: 1\nb: [x]"`, then it reads `{"a" => 1, "b"
-=> ["x"]}`; `"a: [1"` is invalid with "Value Incorrect YAML". `":sym"`, `"d: 2020-01-01"` and `"---
-!ruby/object:OpenStruct\na: 1"` raise `Psych::DisallowedClass` from `valid?` (and from `value`);
-`"a: &x 1\nb: *x"` raises `Psych::AliasesNotEnabled`. *Intended* (maintainer, 2026-12-11): every refused YAML (syntax, disallowed class, alias, object tag) is the validation error "Value Incorrect YAML"; neither `valid?` nor `value` raises (a stored refused value reads `nil`) ([#38](https://github.com/gabrieletassoni/thecore_settings/issues/38)).
+**SET-033 YAML.** Given `kind: "yaml"`, when `raw` is `"a: 1\nb: [x]"`, then it reads `{"a" => 1, "b"
+=> ["x"]}`. Every refused YAML (a syntax error `"a: [1"`, a disallowed class `":sym"` or `"d:
+2020-01-01"`, an object tag `"--- !ruby/object:OpenStruct\na: 1"`, an alias `"a: &x 1\nb: *x"`) is
+invalid with "Value Incorrect YAML", and a stored one reads `nil`; neither `valid?` nor `value`
+raises. Fixed in 3.7.0 ([#38](https://github.com/gabrieletassoni/thecore_settings/issues/38)): before it,
+all but the syntax error raised `Psych::DisallowedClass` or `Psych::AliasesNotEnabled`.
 
 **SET-034 JSON.** Given `kind: "json"`, when `raw` is `'{"a":[1,2]}'`, then it reads `{"a" => [1,
 2]}`; `"{a:"` is invalid with "Value Incorrect JSON"; `"[NaN]"` is valid and reads `[NaN]`;
