@@ -1,6 +1,6 @@
 # Behaviour inventory: thecore_settings
 
-- **ATOM**: thecore_settings, release line 3 (3.7.1)
+- **ATOM**: thecore_settings, release line 3 (3.7.2)
 - **Last full audit**: 2026-12-11 (3.5.0)
 - **Seams**: [Settings DSL](#settings-dsl) · [Setting model](#setting-model) · [Secret settings](#secret-settings) · [Engine hooks](#engine-hooks)
 
@@ -46,6 +46,7 @@ on release/3 ([#29](https://github.com/gabrieletassoni/thecore_settings/issues/2
 | SET-023 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-024 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 | SET-025 | data integrity | confirmed | `test/settings_dsl_test.rb` |
+| SET-061 | data integrity | confirmed | `test/settings_dsl_test.rb` |
 
 **SET-011 Namespace names.** Given no namespace option, when `Settings.ns(nil)`, `Settings.ns(:main)`
 or `Settings.ns("main")` is called, then the namespace name is `"main"`; `Settings.title = "Hello"`
@@ -111,6 +112,13 @@ already been taken".
 that row is gone; `Settings.ns(:s).destroy_all!` deletes every row of `s`; `Settings.destroy_all!`
 deletes every row of every namespace and unloads. `Settings.table_exists?` is `true` with the table,
 `false` on `ActiveRecord::NoDatabaseError`; `Settings.root_file_path` is `Rails.root`.
+
+**SET-061 A write never goes through a deleted row.** Given namespace `c` memoized with `gone =
+"OLD"`, then its row deleted outside the DSL (another process, a rolled-back transaction,
+`Thecore::Seed.delete_setting`), when `Settings.ns(:c).set(:gone, "NEW")`, then the database holds
+one row `c/gone = "NEW"` and `Settings.ns(:c).gone` reads `"NEW"`: every write looks the row up in
+the database, never reuses the memoized one. Fixed in 3.7.2 (host mytask-imas, Odoo 7139): before
+it, the write went through the memoized row, so `update!` wrote nothing and raised nothing.
 
 ## Setting model
 

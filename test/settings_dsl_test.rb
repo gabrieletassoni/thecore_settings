@@ -207,4 +207,14 @@ class SettingsDslWritesTest < ActiveSupport::TestCase
   test 'SET-025 root_file_path is the app root' do
     assert_equal Rails.root, Settings.root_file_path
   end
+
+  test 'SET-061 a write never goes through a row deleted outside the DSL' do
+    Settings.ns(:c).set(:gone, 'OLD')
+    ThecoreSettings::Setting.where(ns: 'c', key: 'gone').delete_all
+
+    Settings.ns(:c).set(:gone, 'NEW')
+
+    assert_equal ['NEW'], ThecoreSettings::Setting.where(ns: 'c', key: 'gone').pluck(:raw)
+    assert_equal 'NEW', Settings.ns(:c).gone
+  end
 end
