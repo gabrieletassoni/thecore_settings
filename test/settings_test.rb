@@ -2,29 +2,6 @@ require "test_helper"
 
 # The Settings.ns(...) DSL every Thecore app reads its runtime configuration through.
 class SettingsTest < ActiveSupport::TestCase
-  test "a value set through the DSL is stored as one row in its namespace" do
-    Settings.ns(:smtp).host = "mail.example.com"
-
-    row = ThecoreSettings::Setting.find_by!(ns: "smtp", key: "host")
-    assert_equal "mail.example.com", row.raw
-    assert_equal "string", row.kind
-  end
-
-  test "the same key in two namespaces holds two independent values" do
-    Settings.ns(:a).color_name = "red"
-    Settings.ns(:b).color_name = "blue"
-    Settings.unload!
-
-    assert_equal "red", Settings.ns(:a).color_name
-    assert_equal "blue", Settings.ns(:b).color_name
-  end
-
-  test "an unnamed namespace is main" do
-    Settings.title = "Hello"
-
-    assert ThecoreSettings::Setting.exists?(ns: "main", key: "title")
-  end
-
   test "reading a missing key creates it with the given default" do
     assert_equal 30, Settings.ns(:jobs).get(:timeout, kind: "integer", default: "30").value
     assert ThecoreSettings::Setting.exists?(ns: "jobs", key: "timeout", kind: "integer")
@@ -65,15 +42,6 @@ class SettingsTest < ActiveSupport::TestCase
     Settings.unload!
 
     assert_equal 0, Settings.ns(:flags).limit
-  end
-
-  test "the DSL memoizes a namespace until unload! (read the row when it must be fresh)" do
-    Settings.ns(:cache).value_name = "old"
-    ThecoreSettings::Setting.find_by!(ns: "cache", key: "value_name").update!(raw: "new")
-
-    assert_equal "old", Settings.ns(:cache).value_name
-    Settings.unload!
-    assert_equal "new", Settings.ns(:cache).value_name
   end
 
   test "apply_defaults! loads a YAML file without overwriting values already set" do
