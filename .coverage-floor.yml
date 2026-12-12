@@ -9,5 +9,5 @@
 # and to the CI measure of cabb5f8 (81.15% / 68.02%) when the Engine hooks seam landed (thecore_settings#47),
 # and to the CI measure of 3aee6fb (92.68% / 81.90%) when 3.6.0 and 3.7.0 removed the unused code and
 # fixed every disputed entry (no disputed entry left).
-line: 92.6
+line: 92.7
 branch: 81.9
