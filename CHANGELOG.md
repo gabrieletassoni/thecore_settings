@@ -1,3 +1,9 @@
+## 3.7.3 (2026-12-20)
+
+- No change in behaviour. First release whose GitHub Release carries the Security reports of the
+  ATOM CI line (Brakeman, bundler-audit and licence reports as assets, thecore#53), released after
+  `bundle update --all`; CI coverage floor raised to 92.7 / 81.9.
+
 ## 3.7.2 (2026-12-11)
 
 - A DSL write (`set`, `[]=`, setters) always looks the row up in the database (SET-061, host
